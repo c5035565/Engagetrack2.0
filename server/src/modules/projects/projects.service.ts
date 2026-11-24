@@ -4,9 +4,9 @@ import type { CreateProjectInput } from "./projects.schema";
 
 export const projectService = {
     async create(input: CreateProjectInput, lecturerId: number) {
-        const existing = await projectRepository.findActiveByName(input.name);
+        const existing = await projectRepository.findActiveProjectByName(input.name);
         if (existing) {
-        throw new AppError(409, "DUPLICATE_PROJECT", "A project with this name already exists");
+            throw new AppError(409, "DUPLICATE_PROJECT", "A project with this name already exists");
         }
         return projectRepository.create({ ...input, createdById: lecturerId });
     },
