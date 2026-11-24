@@ -1,0 +1,7 @@
+import { Router } from "express";
+import { authenticate, requireRole } from "../../middleware/auth";
+import { projectController } from "./projects.controller";
+
+export const projectsRouter = Router();
+
+projectsRouter.post("/", authenticate, requireRole("Lecturer"), projectController.create);
