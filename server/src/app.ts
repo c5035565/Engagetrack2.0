@@ -8,7 +8,7 @@ export const app = express();
 app.use(express.json());
 
 app.get("/api/system", (req, res) => {
-    res.json({ status: "ok" });
+  res.json({ status: "ok" });
 });
 
 app.get("/api/system/db", async (req, res) => {
@@ -18,6 +18,7 @@ app.get("/api/system/db", async (req, res) => {
 
 app.use("/api/projects", projectsRouter);
 
+console.log("ENABLE_DEV_AUTH =", process.env.ENABLE_DEV_AUTH);
 if (process.env.ENABLE_DEV_AUTH === "true") {
   app.use("/api/dev", devAuthRouter);
 }
