@@ -1,6 +1,7 @@
 import express from "express";
 import { prisma } from "./lib/prisma";
 import { projectsRouter } from "./modules/projects/projects.routes";
+import { devAuthRouter } from "./dev/devAuth.routes";
 import { errorHandler } from "./middleware/errorHandler";
 
 export const app = express();
@@ -16,4 +17,9 @@ app.get("/api/system/db", async (req, res) => {
 });
 
 app.use("/api/projects", projectsRouter);
+
+if (process.env.ENABLE_DEV_AUTH === "true") {
+  app.use("/api/dev", devAuthRouter);
+}
+
 app.use(errorHandler);
