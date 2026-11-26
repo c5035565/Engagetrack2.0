@@ -9,7 +9,8 @@
     "postinstall": "prisma generate",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:db": "dotenv -e .env.test -- prisma migrate deploy"
+    "test:db": "dotenv -e .env.test -- prisma migrate deploy",
+    "test:db:reset": "dotenv -e .env.test -- prisma migrate reset --force"
   },
   "keywords": [],
   "type": "commonjs",

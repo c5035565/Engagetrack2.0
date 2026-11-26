@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { createProjectSchema } from "./projects.schema";
+import { createProjectSchema, projectListSchema } from "./projects.schema";
 import { projectService } from "./projects.service";
 
 export const projectController = {
@@ -10,8 +10,8 @@ export const projectController = {
     },
 
     async list(req: Request, res: Response) {
-        const search = req.query.search as string | undefined;
-        const projects = await projectService.list(search);
+        const { search, period } = projectListSchema.parse(req.query);
+        const projects = await projectService.list(search, period);
         res.json(projects);
     },
 };
