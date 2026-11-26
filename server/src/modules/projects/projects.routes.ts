@@ -5,3 +5,4 @@ import { projectController } from "./projects.controller";
 export const projectsRouter = Router();
 
 projectsRouter.post("/", authenticate, requireRole("Lecturer"), projectController.create);
+projectsRouter.get("/", authenticate, requireRole("Lecturer"), projectController.list);

@@ -40,7 +40,7 @@ function showFieldError(error: unknown): { fieldErrors: EachFieldErrors; general
     return { fieldErrors: {}, generalError: "An unexpected error occurred. Please try again." };
 }
 
-export function CreateProjectForm() {
+export function CreateProjectForm({ onCreated }: { onCreated: () => void }) {
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
     const [fieldErrors, setFieldErrors] = useState<EachFieldErrors>({});
@@ -68,6 +68,7 @@ export function CreateProjectForm() {
         try {
             const project = await createProject({ name, description: description || undefined });
             setSuccessMessage(`Project "${project.name}" created.`);
+            onCreated();
             setName("");
             setDescription("");
             nameInput.current?.focus();
@@ -120,7 +121,7 @@ export function CreateProjectForm() {
                     Error: {formError}
                 </p>
             )}
-            
+
             {successMessage && <div style={{ color: "green" }}>{successMessage}</div>}
         </form>
     );

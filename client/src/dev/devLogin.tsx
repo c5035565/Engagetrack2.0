@@ -3,7 +3,7 @@ import { ApiError, fetchApi, storeToken } from "../api/client";
 
 type Role = "Lecturer" | "Student";
 
-export function DevLogin() {
+export function DevLogin({ onChange }: {onChange: () => void }) {
     const [current, setCurrent] = useState<Role | null>(null);
     const [error, setError] = useState<string | null>(null);
 
@@ -16,6 +16,7 @@ export function DevLogin() {
             });
             storeToken.set(token);
             setCurrent(role);
+            onChange();
         } catch (err) {
             setError(err instanceof ApiError ? `${err.status}: ${err.message}` : "Server not reachable");
         }
@@ -24,6 +25,7 @@ export function DevLogin() {
     function logout() {
         storeToken.clear();
         setCurrent(null);
+        onChange();
     }
 
     return (

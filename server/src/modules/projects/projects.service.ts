@@ -10,4 +10,8 @@ export const projectService = {
         }
         return projectRepository.create({ ...input, createdById: lecturerId });
     },
+
+    async list(search?: string) {
+        return projectRepository.findActiveProjects(search);
+    }
 };
