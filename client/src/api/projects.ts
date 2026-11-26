@@ -16,3 +16,8 @@ export function createProject(input: { name: string; description?: string }) {
         body: JSON.stringify(input),
     });
 }
+
+export function listProjects(search?: string) {
+    const query = search ? `?search=${encodeURIComponent(search)}` : "";
+    return fetchApi<Project[]>(`/api/projects${query}`);
+}

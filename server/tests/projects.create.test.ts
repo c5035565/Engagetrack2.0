@@ -20,10 +20,10 @@ describe("POST /api/projects (US-S2-01)", () => {
         const res = await request(app)
         .post(url)
         .set("Authorization", auth())
-        .send({ name: "Robotics 2026", description: "Year 2 robotics" });
+        .send({ name: "Schedule Organizer", description: "Year 2 Semester 1 Programming (C#)" });
 
         expect(res.status).toBe(201);
-        expect(res.body).toMatchObject({ name: "Robotics 2026", status: "Active", createdById: lecturer.userId });
+        expect(res.body).toMatchObject({ name: "Schedule Organizer", status: "Active", createdById: lecturer.userId });
         const saved = await prisma.project.findUnique({ where: { id: res.body.id } });
         expect(saved).not.toBeNull();
     });
@@ -36,8 +36,8 @@ describe("POST /api/projects (US-S2-01)", () => {
     });
 
     it("rejects a duplicate name, ignoring case (409)", async () => {
-        await prisma.project.create({ data: { name: "Robotics 2026", createdById: 1 } });
-        const res = await request(app).post(url).set("Authorization", auth()).send({ name: "robotics 2026" });
+        await prisma.project.create({ data: { name: "Schedule Organizer", createdById: 1 } });
+        const res = await request(app).post(url).set("Authorization", auth()).send({ name: "schedule organizer" });
         expect(res.status).toBe(409);
     });
 
