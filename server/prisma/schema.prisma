@@ -25,4 +25,6 @@ model Project {
   createdById Int
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
+  startDate   DateTime      @db.Date
+  deadline    DateTime      @db.Date
 }

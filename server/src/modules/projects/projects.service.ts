@@ -1,6 +1,6 @@
 import { AppError } from "../../lib/errors";
 import { projectRepository } from "./projects.repository";
-import type { CreateProjectInput } from "./projects.schema";
+import type { CreateProjectInput, Period } from "./projects.schema";
 
 export const projectService = {
     async create(input: CreateProjectInput, lecturerId: number) {
@@ -11,7 +11,7 @@ export const projectService = {
         return projectRepository.create({ ...input, createdById: lecturerId });
     },
 
-    async list(search?: string) {
-        return projectRepository.findActiveProjects(search);
-    }
+    list(search: string | undefined, period: Period) {
+        return projectRepository.findActiveProjects(search, period);
+        },
 };

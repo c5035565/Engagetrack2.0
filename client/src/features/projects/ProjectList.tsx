@@ -1,5 +1,5 @@
 import { useEffect, useState, type SubmitEvent } from "react";
-import { listProjects, type Project } from "../../api/projects";
+import { listProjects, type Project, type Period } from "../../api/projects";
 import { ApiError } from "../../api/client";
 
 function ErrorMessages(err: unknown): string {
@@ -10,6 +10,7 @@ function ErrorMessages(err: unknown): string {
 
 export function ProjectList({ refreshKey }: { refreshKey: number }) {
     const [searchInput, setSearchInput] = useState("");
+    const [period, setPeriod] = useState<Period>("current");
     const [query, setQuery] = useState("");
     const [projects, setProjects] = useState<Project[]>([]);
     const [error, setError] = useState<string | null>(null);
@@ -17,7 +18,7 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
     useEffect(() => {
         async function loadList() {
             try {
-                setProjects(await listProjects(query || undefined));
+                setProjects(await listProjects(query, period));
                 setError(null);
             } catch(err) {
                 setProjects([]);
@@ -25,12 +26,16 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
             }
         }
         loadList();
-    }, [query, refreshKey]);
+    }, [query, period, refreshKey]);
 
     function handleSearch(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
         if (searchInput.trim() === query) return;
         setQuery(searchInput.trim());
+    }
+
+    function formatDate(iso: string) {
+        return iso.slice(0, 10).split("-").reverse().join("/");
     }
 
     return (
@@ -40,28 +45,38 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
                 <label htmlFor="search">Search projects by name</label>
                 <input id="search" type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} />
                 <button type="submit">Search</button>
+
+                <label htmlFor="project-period">Show</label>
+                <select id="project-period" value={period} onChange={(e) => setPeriod(e.target.value as Period)}>
+                    <option value="current">Current projects</option>
+                    <option value="past">Past projects</option>
+                    <option value="all">All projects</option>
+                </select>
             </form>
 
             {projects && projects.length > 0 && (
-                <table>
-                    <caption>Active Projects</caption>
-                    <thead>
-                        <tr>
-                            <th scope="col">Name</th>
-                            <th scope="col">Description</th>
-                            <th scope="col">Created</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {projects.map((p) => (
-                            <tr key={p.id}>
-                                <td>{p.name}</td>
-                                <td>{p.description ?? "None"}</td>
-                                <td>{new Date(p.createdAt).toLocaleDateString("en-GB")}</td>
+                <div className="table-container">
+                    <table className="project-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Name</th>
+                                <th scope="col">Description</th>
+                                <th scope="col">Start</th>
+                                <th scope="col">Deadline</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {projects.map((p) => (
+                                <tr key={p.id}>
+                                    <td>{p.name}</td>
+                                    <td>{p.description ?? "None"}</td>
+                                    <td className="date-cell">{formatDate(p.startDate)}</td>
+                                    <td className="date-cell">{formatDate(p.deadline)}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             )}
             
             {error && <p role="error" style={{ color: "#b00020" }}>Error: {error}</p>}
