@@ -6,3 +6,4 @@ export const projectsRouter = Router();
 
 projectsRouter.post("/", authenticate, requireRole("Lecturer"), projectController.create);
 projectsRouter.get("/", authenticate, requireRole("Lecturer"), projectController.list);
+projectsRouter.put("/:id", authenticate, requireRole("Lecturer"), projectController.update);

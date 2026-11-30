@@ -1,6 +1,6 @@
 import { AppError } from "../../lib/errors";
 import { projectRepository } from "./projects.repository";
-import type { CreateProjectInput, Period } from "./projects.schema";
+import type { CreateProjectInput, EditProjectInput, Period } from "./projects.schema";
 
 export const projectService = {
     async create(input: CreateProjectInput, lecturerId: number) {
@@ -13,5 +13,19 @@ export const projectService = {
 
     list(search: string | undefined, period: Period) {
         return projectRepository.findActiveProjects(search, period);
-        },
+    },
+
+    async update(input: EditProjectInput, id: number) {
+        const project = await projectRepository.findById(id);
+
+        if (!project || project.status === "Removed") {
+            throw new AppError(404, "NOT_FOUND", "Project not found");
+        }
+        const duplicate = await projectRepository.findActiveProjectByName(input.name, id);
+        if (duplicate) {
+            throw new AppError(409, "DUPLICATE_PROJECT", "A project with this name already exists");
+        }
+
+        return projectRepository.update(id, input);
+    }
 };
