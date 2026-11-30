@@ -1,51 +1,14 @@
 import { useState, useRef, useEffect, type SubmitEvent} from "react";
 import { createProject } from "../../api/projects";
 import { ApiError } from "../../api/client";
-
-type EachFieldErrors = Record<string, string>;
-
-function showFieldError(error: unknown): { fieldErrors: EachFieldErrors; generalError: string | null } {
-    if (!(error instanceof ApiError)) {
-        return { fieldErrors: {}, generalError: "An unexpected error occurred. Please try again." };
-    }
-
-    if (error.code === "VALIDATION_FAILED") {
-        return {
-            fieldErrors: Object.fromEntries(error.details.map((d) => [d.field, d.message])),
-            generalError: "Please fix the errors below."
-        }
-    }
-
-    if (error.code === "DUPLICATE_PROJECT") {
-        return {
-            fieldErrors: { name: "A project with this name already exists." },
-            generalError: null,
-        }
-    }
-
-    if (error.code === "UNAUTHENTICATED") {
-        return {
-            fieldErrors: {},
-            generalError: "You must be logged in to create a project.",
-        }
-    }
-
-    if (error.code === "FORBIDDEN") {
-        return {
-            fieldErrors: {},
-            generalError: "You do not have permission to create a project.",
-        }
-    }
-
-    return { fieldErrors: {}, generalError: "An unexpected error occurred. Please try again." };
-}
+import { describeError, type FieldErrors } from "./projectFormErrors";
 
 export function CreateProjectForm({ onCreated }: { onCreated: () => void }) {
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
     const [startDate, setStartDate] = useState("");
     const [deadline, setDeadline] = useState("");   
-    const [fieldErrors, setFieldErrors] = useState<EachFieldErrors>({});
+    const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
     const [formError, setFormError] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
     const [successMessage, setSuccessMessage] = useState("");
@@ -79,9 +42,9 @@ export function CreateProjectForm({ onCreated }: { onCreated: () => void }) {
         } 
         catch (err) {
             if (!(err instanceof ApiError)) console.error(err);
-            const errors = showFieldError(err);
+            const errors = describeError(err);
             setFieldErrors(errors.fieldErrors);
-            setFormError(errors.generalError);
+            setFormError(errors.formError);
         } 
         finally {
             setSubmitting(false);
@@ -89,7 +52,7 @@ export function CreateProjectForm({ onCreated }: { onCreated: () => void }) {
     }
 
     return (
-        <form onSubmit={handleSubmit} aria-labelledby="create-project-form">
+        <form onSubmit={handleSubmit}>
             <h2>Create Project</h2>
             <div>
                 <label htmlFor="name">Project Name</label>

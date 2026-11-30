@@ -1,6 +1,7 @@
-import { useEffect, useState, type SubmitEvent } from "react";
+import { useEffect, useState, useRef, type SubmitEvent } from "react";
 import { listProjects, type Project, type Period } from "../../api/projects";
 import { ApiError } from "../../api/client";
+import { EditProjectForm } from "./EditProjectForm";
 
 function ErrorMessages(err: unknown): string {
     if (err instanceof ApiError && err.code === "UNAUTHENTICATED") return "Please log in first to see the projects.";
@@ -15,6 +16,11 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
     const [projects, setProjects] = useState<Project[]>([]);
     const [error, setError] = useState<string | null>(null);
 
+    const [editing, setEditing] = useState<Project | null>(null); 
+    const [reload, setReload] = useState(0);           
+    const [message, setMessage] = useState("");                     
+    const headingRef = useRef<HTMLHeadingElement>(null);
+
     useEffect(() => {
         async function loadList() {
             try {
@@ -26,7 +32,7 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
             }
         }
         loadList();
-    }, [query, period, refreshKey]);
+    }, [query, period, refreshKey, reload]);
 
     function handleSearch(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -38,9 +44,25 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
         return iso.slice(0, 10).split("-").reverse().join("/");
     }
 
+    function startEdit(project: Project) {
+        setMessage("");
+        setEditing(project);
+    }
+
+    function closeEdit() {
+        setEditing(null);
+        headingRef.current?.focus();
+    }
+
+    function handleSaved(project: Project) {
+        setMessage(`Project "${project.name}" was updated.`);
+        setReload((r) => r + 1); 
+        closeEdit();
+    }
+
     return (
         <section aria-labelledby="project-list">
-            <h2 id="project-list">Projects</h2>
+            <h2 id="project-list" ref={headingRef} tabIndex={-1}>Projects</h2>
             <form role="search-bar" onSubmit={handleSearch}>
                 <label htmlFor="search">Search projects by name</label>
                 <input id="search" type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} />
@@ -54,6 +76,11 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
                 </select>
             </form>
 
+            <p>{message}</p>
+            {editing && (
+                <EditProjectForm key={editing.id} project={editing} whenSaved={handleSaved} whenCancel={closeEdit} />
+            )}
+
             {projects && projects.length > 0 && (
                 <div className="table-container">
                     <table className="project-table">
@@ -63,6 +90,7 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
                                 <th scope="col">Description</th>
                                 <th scope="col">Start</th>
                                 <th scope="col">Deadline</th>
+                                <th scope="col">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -72,6 +100,9 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
                                     <td>{p.description ?? "None"}</td>
                                     <td className="date-cell">{formatDate(p.startDate)}</td>
                                     <td className="date-cell">{formatDate(p.deadline)}</td>
+                                    <td className="data-cell">
+                                        <button type="button" onClick={() => startEdit(p)} aria-label={`Edit ${p.name}`}>Edit</button>
+                                    </td>
                                 </tr>
                             ))}
                         </tbody>
