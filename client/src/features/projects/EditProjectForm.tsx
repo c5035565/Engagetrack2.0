@@ -1,9 +1,13 @@
 import { useState, useRef, useEffect, type SubmitEvent } from "react";
 import { describeError, type FieldErrors } from "./projectFormErrors";
-import { updateProject } from "../../api/projects";
+import { updateProject, type Project } from "../../api/projects";
 import { ApiError } from "../../api/client";
 
-export function EditProjectForm({ project, whenSaved, whenCancel }) {
+export function EditProjectForm({ project, whenSaved, whenCancel }: {
+    project: Project;
+    whenSaved: (project: Project) => void;
+    whenCancel: () => void;
+}) {
     const [name, setName] = useState(project.name);
     const [description, setDescription] = useState(project.description ?? "");
     const [startDate, setStartDate] = useState(project.startDate.slice(0, 10));
@@ -45,7 +49,7 @@ export function EditProjectForm({ project, whenSaved, whenCancel }) {
     }
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} noValidate>
             <h3>Edit project '{project.name}'</h3>
 
             <div>
@@ -56,7 +60,7 @@ export function EditProjectForm({ project, whenSaved, whenCancel }) {
                     aria-describedby={fieldErrors.name ? "edit-project-name-error" : undefined} required/>
                 
                 {fieldErrors.name && (
-                    <p id="edit-project-name-error" role="alert" style={{ color: "#b00020" }}>
+                    <p id="edit-project-name-error" style={{ color: "#b00020" }}>
                         {fieldErrors.name}
                     </p>
                 )}
@@ -69,7 +73,7 @@ export function EditProjectForm({ project, whenSaved, whenCancel }) {
                     aria-describedby={fieldErrors.description ? "edit-project-description-error" : undefined} />
 
                 {fieldErrors.description && (
-                    <p id="edit-project-description-error" role="alert" style={{ color: "#b00020" }}>
+                    <p id="edit-project-description-error" style={{ color: "#b00020" }}>
                         {fieldErrors.description}
                     </p>
                 )}
@@ -82,8 +86,8 @@ export function EditProjectForm({ project, whenSaved, whenCancel }) {
                     aria-invalid={fieldErrors.startDate ? true : undefined}
                     aria-describedby={fieldErrors.startDate ? "edit-start-date-error" : undefined} required />
                 
-                {fieldErrors.name && (
-                    <p id="edit-start-date-error" role="alert" style={{ color: "#b00020" }}>
+                {fieldErrors.startDate && (
+                    <p id="edit-start-date-error" style={{ color: "#b00020" }}>
                         {fieldErrors.startDate}
                     </p>
                 )}
@@ -96,8 +100,8 @@ export function EditProjectForm({ project, whenSaved, whenCancel }) {
                     aria-invalid={fieldErrors.deadline ? true : undefined}
                     aria-describedby={fieldErrors.deadline ? "edit-deadline-error" : undefined} required />
                 
-                {fieldErrors.name && (
-                    <p id="edit-deadline-error" role="alert" style={{ color: "#b00020" }}>
+                {fieldErrors.deadline && (
+                    <p id="edit-deadline-error" style={{ color: "#b00020" }}>
                         {fieldErrors.deadline}
                     </p>
                 )}
