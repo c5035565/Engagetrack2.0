@@ -52,7 +52,7 @@ export function CreateProjectForm({ onCreated }: { onCreated: () => void }) {
     }
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} noValidate>
             <h2>Create Project</h2>
             <div>
                 <label htmlFor="name">Project Name</label>
@@ -62,7 +62,7 @@ export function CreateProjectForm({ onCreated }: { onCreated: () => void }) {
                     aria-describedby={fieldErrors.name ? "project-name-error" : undefined} required/>
                 
                 {fieldErrors.name && (
-                    <p id="project-name-error" role="alert" style={{ color: "#b00020" }}>
+                    <p id="project-name-error" style={{ color: "#b00020" }}>
                         {fieldErrors.name}
                     </p>
                 )}
@@ -75,7 +75,7 @@ export function CreateProjectForm({ onCreated }: { onCreated: () => void }) {
                     aria-describedby={fieldErrors.description ? "project-description-error" : undefined} />
 
                 {fieldErrors.description && (
-                    <p id="project-description-error" role="alert" style={{ color: "#b00020" }}>
+                    <p id="project-description-error" style={{ color: "#b00020" }}>
                         {fieldErrors.description}
                     </p>
                 )}
@@ -88,8 +88,8 @@ export function CreateProjectForm({ onCreated }: { onCreated: () => void }) {
                     aria-invalid={fieldErrors.startDate ? true : undefined}
                     aria-describedby={fieldErrors.startDate ? "start-date-error" : undefined} required />
                 
-                {fieldErrors.name && (
-                    <p id="start-date-error" role="alert" style={{ color: "#b00020" }}>
+                {fieldErrors.startDate && (
+                    <p id="start-date-error" style={{ color: "#b00020" }}>
                         {fieldErrors.startDate}
                     </p>
                 )}
@@ -102,8 +102,8 @@ export function CreateProjectForm({ onCreated }: { onCreated: () => void }) {
                     aria-invalid={fieldErrors.deadline ? true : undefined}
                     aria-describedby={fieldErrors.deadline ? "deadline-error" : undefined} required />
                 
-                {fieldErrors.name && (
-                    <p id="deadline-error" role="alert" style={{ color: "#b00020" }}>
+                {fieldErrors.deadline && (
+                    <p id="deadline-error" style={{ color: "#b00020" }}>
                         {fieldErrors.deadline}
                     </p>
                 )}
