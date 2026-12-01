@@ -27,4 +27,17 @@ model Project {
   updatedAt   DateTime      @updatedAt
   startDate   DateTime      @db.Date
   deadline    DateTime      @db.Date
+  groups      ProjectGroup[]
+}
+
+model ProjectGroup {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(100)
+  projectId   Int                                              
+  project     Project  @relation(fields: [projectId], references: [id])
+  createdById Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([projectId, name])  
 }
