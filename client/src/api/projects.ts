@@ -40,3 +40,7 @@ export function updateProject(id: number, input: ProjectInput) {
         body: JSON.stringify(input)
     });
 }
+
+export function getProject(id: number) {
+    return fetchApi<Project>(`/api/projects/${id}`);
+}

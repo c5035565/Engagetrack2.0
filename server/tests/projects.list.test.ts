@@ -4,6 +4,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { app } from "../src/app";
 import request from "supertest";
 import { inDays } from "./helpers/dates";
+import { resetDb } from "./helpers/resetDb";
 
 const url = "/api/projects";
 const auth = (user = lecturer) => `Bearer ${fakeToken(user)}`;
@@ -11,7 +12,7 @@ const names = (body: { name: string }[]) => body.map((p) => p.name);
 const day = (n: number) => new Date(inDays(n));
 
 beforeEach(async () => {
-    await prisma.project.deleteMany();
+    await resetDb();
     await prisma.project.createMany({
         data: [
             { name: "Engagement Track System", createdById: 1, startDate: day(-10), deadline: day(20) },  

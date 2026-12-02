@@ -4,6 +4,7 @@ import { app } from "../src/app";
 import { prisma } from "../src/lib/prisma";
 import { fakeToken, lecturer, student } from "./helpers/fakeAuth";
 import { inDays } from "./helpers/dates";
+import { resetDb } from "./helpers/resetDb";
 
 const url = "/api/projects";
 const auth = (user = lecturer) => `Bearer ${fakeToken(user)}`;
@@ -16,7 +17,7 @@ const sampleProject = () => ({
 });
 
 beforeEach(async () => {
-  await prisma.project.deleteMany();
+  await resetDb();
 });
 
 afterAll(async () => {

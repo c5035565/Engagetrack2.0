@@ -4,7 +4,7 @@ import { app } from "../src/app";
 import { prisma } from "../src/lib/prisma";
 import { fakeToken, lecturer, student } from "./helpers/fakeAuth";
 import { inDays } from "./helpers/dates";
-
+import { resetDb } from "./helpers/resetDb";
 
 const auth = (user = lecturer) => `Bearer ${fakeToken(user)}`;
 const day = (n: number) => new Date(inDays(n));
@@ -21,7 +21,7 @@ let projectId: number;
 const url = () => `/api/projects/${projectId}`;
 
 beforeEach(async () => {
-    await prisma.project.deleteMany();
+    await resetDb();
     const project = await prisma.project.create({
         data: { name: "Web Apps", createdById: 1, startDate: day(0), deadline: day(40) }
     });

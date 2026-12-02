@@ -70,7 +70,7 @@ export function CreateProjectForm({ onCreated }: { onCreated: () => void }) {
             <div>
                 <label htmlFor="description">Description (Optional)</label>
                 <textarea id="description" value={description} maxLength={1000} 
-                    onChange={(e) => setDescription(e.target.value)} disabled={submitting} 
+                    onChange={(e) => setDescription(e.target.value)}
                     aria-invalid={fieldErrors.description ? true : undefined}
                     aria-describedby={fieldErrors.description ? "project-description-error" : undefined} />
 
@@ -117,7 +117,7 @@ export function CreateProjectForm({ onCreated }: { onCreated: () => void }) {
                 </p>
             )}
 
-            {successMessage && <div style={{ color: "green" }}>{successMessage}</div>}
+            <p role="status" style={{ color: "green" }}>{successMessage}</p>
         </form>
     );
 }
