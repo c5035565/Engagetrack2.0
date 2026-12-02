@@ -1,8 +1,10 @@
 import express from "express";
 import { prisma } from "./lib/prisma";
 import { projectsRouter } from "./modules/projects/projects.routes";
-import { devAuthRouter } from "./dev/devAuth.routes";
-import { errorHandler } from "./middleware/errorHandler";
+import { devAuthRouter } from "./dev/devAuth.routes"; 
+import { authRouter } from "./modules/auth/auth.routes";
+import { errorHandler } from "./middleware/errorHandler"; 
+
 
 export const app = express();
 app.use(express.json());
@@ -16,7 +18,8 @@ app.get("/api/system/db", async (req, res) => {
   res.json({ database: "ok" });
 });
 
-app.use("/api/projects", projectsRouter);
+app.use("/api/projects", projectsRouter); 
+app.use("/api/auth", authRouter);
 
 console.log("ENABLE_DEV_AUTH =", process.env.ENABLE_DEV_AUTH);
 if (process.env.ENABLE_DEV_AUTH === "true") {

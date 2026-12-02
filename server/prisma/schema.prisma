@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -17,6 +12,18 @@ enum ProjectStatus {
   Removed
 }
 
+enum Role {
+  Student
+  Lecturer
+  Admin
+}
+
+enum DigestFrequency {
+  Immediate
+  Daily
+  Weekly
+}
+
 model Project {
   id          Int           @id @default(autoincrement())
   name        String        @db.VarChar(100)
@@ -27,4 +34,19 @@ model Project {
   updatedAt   DateTime      @updatedAt
   startDate   DateTime      @db.Date
   deadline    DateTime      @db.Date
+}
+
+model User {
+  id                  Int             @id @default(autoincrement())
+  email               String          @unique @db.VarChar(255)
+  passwordHash        String          @db.VarChar(255)
+  fullName            String          @db.VarChar(100)
+  role                Role            @default(Student)
+  githubUsername      String?         @unique @db.VarChar(39)
+  digestFrequency     DigestFrequency @default(Daily)
+  isActive            Boolean         @default(true)
+  failedLoginAttempts Int             @default(0)
+  lockoutEnd          DateTime?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
 }

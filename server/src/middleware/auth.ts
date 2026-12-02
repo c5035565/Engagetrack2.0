@@ -2,7 +2,7 @@ import jwt from "jsonwebtoken";
 import type { Request, Response, NextFunction } from "express";
 import { AppError } from "../lib/errors";
 
-export type Role = "Lecturer" | "Student";
+export type Role = "Lecturer" | "Student" | "Admin";
 export interface AuthUser { userId: number; role: Role }
 
 export function authenticate(req: Request, res: Response, next: NextFunction) {
