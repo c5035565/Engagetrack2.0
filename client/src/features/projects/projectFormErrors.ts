@@ -14,6 +14,8 @@ export function describeError(err: unknown): { fieldErrors: FieldErrors; formErr
             };
         case "DUPLICATE_PROJECT":
             return { fieldErrors: { name: "A project with this name already exists. Choose a different name." }, formError: null };
+        case "DUPLICATE_GROUP":
+            return { fieldErrors: { name: "A group with this name already exists in this project. Choose a different name." }, formError: null };
         case "NOT_FOUND":
             return { fieldErrors: {}, formError: "This project no longer exists. It may have been removed." };
         case "UNAUTHENTICATED":

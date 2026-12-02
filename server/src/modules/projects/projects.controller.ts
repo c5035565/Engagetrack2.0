@@ -25,5 +25,15 @@ export const projectController = {
 
         const project = await projectService.update(input, id);
         res.json(project);
+    },
+
+    async getProjectById(req: Request, res: Response) {
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id) || id <= 0) {
+            throw new AppError(400, "VALIDATION_FAILED", "Project id must be a positive whole number");
+        }
+
+        const project = await projectService.getProjectById(id);
+        res.json(project);
     }
 };

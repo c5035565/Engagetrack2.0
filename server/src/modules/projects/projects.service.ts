@@ -27,5 +27,13 @@ export const projectService = {
         }
 
         return projectRepository.update(id, input);
+    },
+
+    async getProjectById(id: number) {
+        const project = await projectRepository.findById(id);
+        if (!project || project.status === "Removed") {
+            throw new AppError(404, "NOT_FOUND", "Project not found");
+        }
+        return project;
     }
 };

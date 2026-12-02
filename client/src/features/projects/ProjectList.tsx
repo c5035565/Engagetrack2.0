@@ -2,6 +2,7 @@ import { useEffect, useState, useRef, type SubmitEvent } from "react";
 import { listProjects, type Project, type Period } from "../../api/projects";
 import { ApiError } from "../../api/client";
 import { EditProjectForm } from "./EditProjectForm";
+import { Link, useNavigate } from "react-router";
 
 function ErrorMessages(err: unknown): string {
     if (err instanceof ApiError && err.code === "UNAUTHENTICATED") return "Please log in first to see the projects.";
@@ -16,11 +17,12 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
     const [projects, setProjects] = useState<Project[]>([]);
     const [error, setError] = useState<string | null>(null);
 
-    const [editing, setEditing] = useState<Project | null>(null); 
     const [reload, setReload] = useState(0);           
     const [message, setMessage] = useState("");                     
     const headingRef = useRef<HTMLHeadingElement>(null);
 
+    const navigate = useNavigate();
+    
     useEffect(() => {
         async function loadList() {
             try {
@@ -43,27 +45,11 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
     function formatDate(iso: string) {
         return iso.slice(0, 10).split("-").reverse().join("/");
     }
-
-    function startEdit(project: Project) {
-        setMessage("");
-        setEditing(project);
-    }
-
-    function closeEdit() {
-        setEditing(null);
-        headingRef.current?.focus();
-    }
-
-    function handleSaved(project: Project) {
-        setMessage(`Project "${project.name}" was updated.`);
-        setReload((r) => r + 1); 
-        closeEdit();
-    }
-
+ 
     return (
         <section aria-labelledby="project-list">
             <h2 id="project-list" ref={headingRef} tabIndex={-1}>Projects</h2>
-            <form role="search-bar" onSubmit={handleSearch}>
+            <form role="search" onSubmit={handleSearch}>
                 <label htmlFor="search">Search projects by name</label>
                 <input id="search" type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} />
                 <button type="submit">Search</button>
@@ -77,9 +63,6 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
             </form>
 
             <p>{message}</p>
-            {editing && (
-                <EditProjectForm key={editing.id} project={editing} whenSaved={handleSaved} whenCancel={closeEdit} />
-            )}
 
             {projects && projects.length > 0 && (
                 <div className="table-container">
@@ -90,19 +73,19 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
                                 <th scope="col">Description</th>
                                 <th scope="col">Start</th>
                                 <th scope="col">Deadline</th>
-                                <th scope="col">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             {projects.map((p) => (
-                                <tr key={p.id}>
-                                    <td>{p.name}</td>
+                                <tr key={p.id} className="clickable-row" 
+                                    onClick={(e) => {
+                                        if ((e.target as HTMLElement).closest("a")) return;
+                                        navigate(`/projects/${p.id}`);
+                                    }}>
+                                    <td><Link to={`/projects/${p.id}`}>{p.name}</Link></td>
                                     <td>{p.description ?? "None"}</td>
                                     <td className="date-cell">{formatDate(p.startDate)}</td>
                                     <td className="date-cell">{formatDate(p.deadline)}</td>
-                                    <td className="data-cell">
-                                        <button type="button" onClick={() => startEdit(p)} aria-label={`Edit ${p.name}`}>Edit</button>
-                                    </td>
                                 </tr>
                             ))}
                         </tbody>
@@ -110,7 +93,8 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
                 </div>
             )}
             
-            {error && <p role="error" style={{ color: "#b00020" }}>Error: {error}</p>}
+            {!error && projects.length === 0 && <p>No projects found.</p>}
+            {error && <p role="alert" style={{ color: "#b00020" }}>Error: {error}</p>}
         </section>
     );
 }
