@@ -1,8 +1,7 @@
 import { useEffect, useState, useRef, type SubmitEvent } from "react";
 import { listProjects, type Project, type Period } from "../../api/projects";
 import { ApiError } from "../../api/client";
-import { EditProjectForm } from "./EditProjectForm";
-import { Link, useLocation, useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 function ErrorMessages(err: unknown): string {
     if (err instanceof ApiError && err.code === "UNAUTHENTICATED") return "Please log in first to see the projects.";
@@ -22,9 +21,6 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
     const headingRef = useRef<HTMLHeadingElement>(null);
 
     const navigate = useNavigate();
-
-    const location = useLocation();
-    const removedMessage = (location.state as { message?: string } | null)?.message ?? "";
     
     useEffect(() => {
         async function loadList() {
@@ -48,10 +44,6 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
     function formatDate(iso: string) {
         return iso.slice(0, 10).split("-").reverse().join("/");
     }
-
-    useEffect(() => {
-        if (removedMessage) headingRef.current?.focus();
-    }, [removedMessage]);
  
     return (
         <section aria-labelledby="project-list">
@@ -100,7 +92,6 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
                 </div>
             )}
             
-            <p role="status">{removedMessage}</p>
             {!error && projects.length === 0 && <p>No projects found.</p>}
             {error && <p role="alert" style={{ color: "#b00020" }}>Error: {error}</p>}
         </section>

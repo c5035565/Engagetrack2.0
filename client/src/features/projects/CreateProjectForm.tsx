@@ -1,9 +1,12 @@
 import { useState, useRef, useEffect, type SubmitEvent} from "react";
-import { createProject } from "../../api/projects";
 import { ApiError } from "../../api/client";
 import { describeError, type FieldErrors } from "./projectFormErrors";
+import { createProject, type Project } from "../../api/projects";
 
-export function CreateProjectForm({ onCreated }: { onCreated: () => void }) {
+export function CreateProjectForm({ onCreated, onCancel }: { 
+    onCreated: (project: Project) => void;
+    onCancel: () => void; 
+}) {
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
     const [startDate, setStartDate] = useState("");
@@ -11,7 +14,6 @@ export function CreateProjectForm({ onCreated }: { onCreated: () => void }) {
     const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
     const [formError, setFormError] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
-    const [successMessage, setSuccessMessage] = useState("");
 
     const nameInput = useRef<HTMLInputElement>(null);
 
@@ -28,17 +30,10 @@ export function CreateProjectForm({ onCreated }: { onCreated: () => void }) {
         setSubmitting(true);
         setFieldErrors({});
         setFormError(null);
-        setSuccessMessage("");
 
         try {
             const project = await createProject({ name, description: description || undefined, startDate, deadline });
-            setSuccessMessage(`Project "${project.name}" created.`);
-            onCreated();
-            setName("");
-            setDescription("");
-            setStartDate("");
-            setDeadline("");
-            nameInput.current?.focus();
+            onCreated(project);
         } 
         catch (err) {
             if (!(err instanceof ApiError)) console.error(err);
@@ -53,7 +48,6 @@ export function CreateProjectForm({ onCreated }: { onCreated: () => void }) {
 
     return (
         <form onSubmit={handleSubmit} noValidate>
-            <h2>Create Project</h2>
             <div>
                 <label htmlFor="name">Project Name</label>
                 <input id="name" ref={nameInput} value={name} maxLength={100} 
@@ -110,14 +104,13 @@ export function CreateProjectForm({ onCreated }: { onCreated: () => void }) {
             </div>
 
             <button type="submit" disabled={submitting}>{submitting ? "Creating..." : "Create project"}</button>
+            <button type="button" onClick={onCancel}>Cancel</button>
 
             {formError && (
                 <p role="alert" style={{ color: "#b00020" }}>
                     Error: {formError}
                 </p>
             )}
-
-            <p role="status" style={{ color: "green" }}>{successMessage}</p>
         </form>
     );
 }

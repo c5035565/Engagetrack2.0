@@ -1,19 +1,17 @@
 import { useState, useRef, useEffect, type SubmitEvent } from "react";
-import { createGroup } from "../../api/groups";
+import { createGroup, type Group } from "../../api/groups";
 import { ApiError } from "../../api/client";
 import { describeError, type FieldErrors } from "../projects/projectFormErrors";
 
-
-export function CreateGroupForm({ projectId, onCreated, whenClose }: {
+export function CreateGroupForm({ projectId, onCreated, onCancel }: {
     projectId: number;
-    onCreated: () => void;
-    whenClose: () => void;
+    onCreated: (group: Group) => void;
+    onCancel: () => void;
 }) {
     const [name, setName] = useState("");
     const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
     const [formError, setFormError] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
-    const [successMessage, setSuccessMessage] = useState("");
     const nameInput = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
@@ -27,14 +25,10 @@ export function CreateGroupForm({ projectId, onCreated, whenClose }: {
         setSubmitting(true);
         setFieldErrors({});
         setFormError(null);
-        setSuccessMessage("");
 
         try {
             const group = await createGroup(projectId, name);
-            setSuccessMessage(`Group "${group.name}" created.`);
-            onCreated(); 
-            setName("");
-            nameInput.current?.focus();
+            onCreated(group); 
         } catch (err) {
             if (!(err instanceof ApiError)) console.error(err);
             const errors = describeError(err);
@@ -58,10 +52,9 @@ export function CreateGroupForm({ projectId, onCreated, whenClose }: {
             </div>
 
             <button type="submit" disabled={submitting}>{submitting ? "Creating..." : "Create group"}</button>
-            <button type="button" onClick={whenClose} disabled={submitting}>Cancel</button>
+            <button type="button" onClick={onCancel} disabled={submitting}>Cancel</button>
 
             {formError && <p role="alert" className="error-text">Error: {formError}</p>}
-            <p role="status" style={{ color: "green" }}>{successMessage}</p>
         </form>
     );
 }

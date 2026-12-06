@@ -71,29 +71,24 @@ main {
 }
 
 /* popup form */
-.modalForm {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,.35);
-    backdrop-filter: blur(5px);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
+.modal {
+  border: none;
+  border-radius: 8px;
+  padding: 24px;
+  max-width: 480px;
+  width: calc(100% - 32px); 
 }
 
-.confirmationContainer {
-    background-color: white;
-    width: 400px;
-    padding: 30px;
-    border-radius: 15px;
-    text-align: center;
+.modal::backdrop {
+  background: rgba(0, 0, 0, 0.5);
 }
 
-.buttons {
+.buttons{
   display: flex;
   gap: 10px;
   flex-direction: row;
   align-items: center;
   justify-content: center;
+  margin-top: 20px;
 }
+

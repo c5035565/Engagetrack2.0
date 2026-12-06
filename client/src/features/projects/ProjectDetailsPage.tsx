@@ -5,7 +5,9 @@ import { ApiError, getCurrentUser } from "../../api/client";
 import { EditProjectForm } from "./EditProjectForm";
 import { CreateGroupForm } from "../groups/CreateGroupForm";
 import { GroupList } from "../groups/GroupList";
-import ConfirmationModal from "../ConfirmationModal";
+import ConfirmationModal from "../../components/ConfirmationModal";
+import type { Group } from "../../api/groups";
+import Modal from "../../components/Modal";
 
 function detailError(err: unknown): string {
     if (err instanceof ApiError && err.code === "UNAUTHENTICATED") return "Please log in first.";
@@ -21,22 +23,19 @@ function formatDate(iso: string) {
 export function ProjectDetailsPage() {
     const { id } = useParams();
     const projectId = Number(id);
+    const isLecturer = getCurrentUser()?.role === "Lecturer";
+    const navigate = useNavigate();
 
     const [project, setProject] = useState<Project | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [editing, setEditing] = useState(false);
     const [message, setMessage] = useState("");
+    
     const [groupsRefreshKey, setGroupsRefreshKey] = useState(0);
     const headingRef = useRef<HTMLHeadingElement>(null);
-
-    const isLecturer = getCurrentUser()?.role === "Lecturer";
-
     const [creatingGroup, setCreatingGroup] = useState(false);
-    const groupsHeadingRef = useRef<HTMLHeadingElement>(null);
-
-    const navigate = useNavigate();
-
+    
     const [showRemoveModal, setShowRemoveModal] = useState(false);
     const [isRemoving, setIsRemoving] = useState(false);
     const [removeError, setRemoveError] = useState<string | null>(null);
@@ -80,11 +79,6 @@ export function ProjectDetailsPage() {
         );
     }
 
-    function closeGroupForm() {
-        setCreatingGroup(false);
-        groupsHeadingRef.current?.focus(); 
-    }
-
     function openRemoveModal() {
         setRemoveError(null);
         setShowRemoveModal(true);
@@ -117,6 +111,17 @@ export function ProjectDetailsPage() {
         }
     }
 
+    function handleCreatedGroups(group: Group) {
+        setCreatingGroup(false);                         
+        setMessage(`Group "${group.name}" was created.`);
+        setGroupsRefreshKey((k) => k + 1); 
+    }
+
+    function handleRemovedGroup(group: Group) {
+        setMessage(`Group "${group.name}" was removed.`);
+        setGroupsRefreshKey((k) => k + 1); 
+    }
+
     return (
         <section aria-labelledby="project-heading">
             <p><Link to="/">Back to projects</Link></p>
@@ -131,8 +136,6 @@ export function ProjectDetailsPage() {
                 <dd>{formatDate(project.deadline)}</dd>
             </dl>
 
-            <p role="status" className="status-text">{message}</p>
-
             {isLecturer && !editing && (
                 <div className="project-actions">
                     <button type="button" onClick={() => { setMessage(""); setEditing(true); }}>Edit project</button>
@@ -142,34 +145,31 @@ export function ProjectDetailsPage() {
             )}
 
             <ConfirmationModal
-                isOpen={showRemoveModal}
-                title="Remove Project"
+                isOpen={showRemoveModal} title="Remove Project"
                 content={`Are you sure you want to remove project "${project?.name}"?`}
-                confirmText="Yes"
-                cancelText="No"
+                confirmText="Yes" cancelText="No"
                 onConfirm={confirmRemoveProject}
                 onCancel={() => setShowRemoveModal(false)}
                 isLoading={isRemoving}
             />
 
-            {error && <p role="alert">Error: {error}</p>}
-
             {isLecturer && editing && (
                 <EditProjectForm project={project} whenSaved={handleSaved} whenCancel={cancelEdit} />
             )}
 
-            <h3 ref={groupsHeadingRef} tabIndex={-1}>Groups</h3>
-            {isLecturer && !creatingGroup && (
-                <button type="button" onClick={() => setCreatingGroup(true)}>Create group</button>
+            <h3>Groups</h3>
+            {isLecturer && (
+                <button type="button" onClick={() => { setMessage(""); setCreatingGroup(true); }}>
+                    Create group
+                </button>
             )}
 
-            {isLecturer && creatingGroup && (
-                <CreateGroupForm projectId={project.id}
-                    onCreated={() => setGroupsRefreshKey((k) => k + 1)}
-                    whenClose={closeGroupForm}
-                />
-            )}
-            <GroupList projectId={project.id} refreshKey={groupsRefreshKey} isLecturer={isLecturer}/>
+            <Modal isOpen={creatingGroup} title="Create new group" onClose={() => setCreatingGroup(false)}>
+                <CreateGroupForm projectId={project.id} onCreated={handleCreatedGroups} onCancel={() => setCreatingGroup(false)}/>
+            </Modal>
+
+            <GroupList projectId={project.id} refreshKey={groupsRefreshKey} isLecturer={isLecturer} onRemoved={handleRemovedGroup}/>
+            <p role="status" className="status-text">{message}</p>
         </section>
     );
 }
