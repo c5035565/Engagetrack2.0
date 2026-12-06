@@ -70,6 +70,12 @@ describe("POST /api/projects/:projectId/groups (US-S3-01)", () => {
         expect(res.status).toBe(201);
     });
 
+    it("allows creating same group name with a removed group in a project (201)", async () => {
+            await prisma.projectGroup.create({ data: { name: "Group A", projectId,createdById: 1, status: "Removed" }});
+            const res = await request(app).post(url()).set("Authorization", auth()).send({ name: "Group A" });
+            expect(res.status).toBe(201);
+    });
+
     it("rejects a request with no token (401)", async () => {
         const res = await request(app).post(url()).send({ name: "Group A" });
         expect(res.status).toBe(401);

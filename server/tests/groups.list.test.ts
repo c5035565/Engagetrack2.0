@@ -33,19 +33,19 @@ afterAll(async () => {
 })
 
 describe("GET /api/projects/:projectId/groups (US-S3-01)", () => {
-    it("list groups that only belong to this project in an alphabetical order", async() => {
+    it("list active groups that only belong to this project in an alphabetical order", async() => {
         await prisma.projectGroup.createMany({
             data: [
-                { name: "Group A", projectId, createdById: 1 },
-                { name: "Group B", projectId, createdById: 1 },
-                { name: "Group A", projectId: nextProjectId, createdById: 1},
-                { name: "Group C", projectId, createdById: 2 },
+                { name: "Group A", projectId, createdById: 1, status: "Removed" },
+                { name: "Group B", projectId, createdById: 1, status: "Active" },
+                { name: "Group A", projectId: nextProjectId, createdById: 1, status: "Active"},
+                { name: "Group C", projectId, createdById: 2, status: "Active" },
             ]
         });
 
         const res = await request(app).get(url()).set("Authorization", auth());
         expect(res.status).toBe(200);
-        expect(res.body.map((g: { name: string }) => g.name)).toEqual(["Group A", "Group B", "Group C"]); 
+        expect(res.body.map((g: { name: string }) => g.name)).toEqual(["Group B", "Group C"]); 
     });
 
     it("returns 404 when the project does not exist", async () => {

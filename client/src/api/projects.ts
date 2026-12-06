@@ -44,3 +44,7 @@ export function updateProject(id: number, input: ProjectInput) {
 export function getProject(id: number) {
     return fetchApi<Project>(`/api/projects/${id}`);
 }
+
+export function removeProject(id: number) {
+    return fetchApi<null>(`/api/projects/${id}`, { method: "DELETE" });
+}

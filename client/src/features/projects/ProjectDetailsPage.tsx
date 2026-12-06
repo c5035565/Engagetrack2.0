@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router";
-import { getProject, type Project } from "../../api/projects";
+import { Link, useNavigate, useParams } from "react-router";
+import { getProject, removeProject, type Project } from "../../api/projects";
 import { ApiError, getCurrentUser } from "../../api/client";
 import { EditProjectForm } from "./EditProjectForm";
 import { CreateGroupForm } from "../groups/CreateGroupForm";
 import { GroupList } from "../groups/GroupList";
+import ConfirmationModal from "../ConfirmationModal";
 
 function detailError(err: unknown): string {
     if (err instanceof ApiError && err.code === "UNAUTHENTICATED") return "Please log in first.";
@@ -16,7 +17,6 @@ function detailError(err: unknown): string {
 function formatDate(iso: string) {
     return iso.slice(0, 10).split("-").reverse().join("/");
 }
-
 
 export function ProjectDetailsPage() {
     const { id } = useParams();
@@ -34,6 +34,12 @@ export function ProjectDetailsPage() {
 
     const [creatingGroup, setCreatingGroup] = useState(false);
     const groupsHeadingRef = useRef<HTMLHeadingElement>(null);
+
+    const navigate = useNavigate();
+
+    const [showRemoveModal, setShowRemoveModal] = useState(false);
+    const [isRemoving, setIsRemoving] = useState(false);
+    const [removeError, setRemoveError] = useState<string | null>(null);
 
     useEffect(() => {;
         async function loadProject() {
@@ -79,6 +85,38 @@ export function ProjectDetailsPage() {
         groupsHeadingRef.current?.focus(); 
     }
 
+    function openRemoveModal() {
+        setRemoveError(null);
+        setShowRemoveModal(true);
+    }
+
+    function closeRemoveModal() {
+        setShowRemoveModal(false);
+    }
+
+    async function confirmRemoveProject() {
+        if (!project) return;
+        setIsRemoving(true);
+        setRemoveError(null);
+
+        try {
+            await removeProject(project.id);
+            navigate("/", { state: { message: `Project "${project.name}" was removed.` } });
+        } 
+        catch (err) {
+            if (err instanceof ApiError && err.code === "PROJECT_HAS_GROUPS") {
+                setRemoveError("This project still has groups. Please remove them first.");
+            } else if (err instanceof ApiError) {
+                setRemoveError(err.message);
+            } else {
+                setRemoveError("Could not remove the project. Please try again.");
+            }
+            closeRemoveModal();
+        } finally {
+            setIsRemoving(false);
+        }
+    }
+
     return (
         <section aria-labelledby="project-heading">
             <p><Link to="/">Back to projects</Link></p>
@@ -96,8 +134,25 @@ export function ProjectDetailsPage() {
             <p role="status" className="status-text">{message}</p>
 
             {isLecturer && !editing && (
-                <button type="button" onClick={() => { setMessage(""); setEditing(true); }}>Edit project</button>
+                <div className="project-actions">
+                    <button type="button" onClick={() => { setMessage(""); setEditing(true); }}>Edit project</button>
+                    <button type="button" onClick={openRemoveModal}>Remove project</button>
+                    {removeError && <p role="alert" className="error-text">Error: {removeError}</p>}
+                </div>
             )}
+
+            <ConfirmationModal
+                isOpen={showRemoveModal}
+                title="Remove Project"
+                content={`Are you sure you want to remove project "${project?.name}"?`}
+                confirmText="Yes"
+                cancelText="No"
+                onConfirm={confirmRemoveProject}
+                onCancel={() => setShowRemoveModal(false)}
+                isLoading={isRemoving}
+            />
+
+            {error && <p role="alert">Error: {error}</p>}
 
             {isLecturer && editing && (
                 <EditProjectForm project={project} whenSaved={handleSaved} whenCancel={cancelEdit} />
@@ -114,7 +169,7 @@ export function ProjectDetailsPage() {
                     whenClose={closeGroupForm}
                 />
             )}
-            <GroupList projectId={project.id} refreshKey={groupsRefreshKey} />
+            <GroupList projectId={project.id} refreshKey={groupsRefreshKey} isLecturer={isLecturer}/>
         </section>
     );
 }

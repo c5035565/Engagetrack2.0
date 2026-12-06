@@ -35,5 +35,16 @@ export const projectController = {
 
         const project = await projectService.getProjectById(id);
         res.json(project);
+    },
+
+    async remove(req: Request, res: Response) {
+        const projectId = Number(req.params.id);
+
+        if (!Number.isInteger(projectId) || projectId <= 0 ) {
+            throw new AppError(400, "VALIDATION_FAILED", "Project id must be a positive whole number");
+        }
+
+        await projectService.remove(projectId);
+        res.status(204).end();
     }
 };
