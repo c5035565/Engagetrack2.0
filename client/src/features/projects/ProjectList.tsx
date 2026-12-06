@@ -1,7 +1,6 @@
 import { useEffect, useState, useRef, type SubmitEvent } from "react";
 import { listProjects, type Project, type Period } from "../../api/projects";
 import { ApiError } from "../../api/client";
-import { EditProjectForm } from "./EditProjectForm";
 import { Link, useNavigate } from "react-router";
 
 function ErrorMessages(err: unknown): string {

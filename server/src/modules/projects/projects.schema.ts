@@ -23,7 +23,6 @@ export const projectListSchema = z.object({
 export type ProjectListQuery = z.infer<typeof projectListSchema>;
 export type Period = ProjectListQuery["period"];
 
-
 // Updating or Editing Project
 export const editProjectSchema = createProjectSchema;
 export type EditProjectInput = z.infer<typeof editProjectSchema>;

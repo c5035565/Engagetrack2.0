@@ -35,5 +35,19 @@ export const projectService = {
             throw new AppError(404, "NOT_FOUND", "Project not found");
         }
         return project;
+    },
+
+    async remove(projectId: number) {
+        const project = await projectRepository.findById(projectId);
+        if (!project || project.status === "Removed") {
+            throw new AppError(404, "NOT_FOUND", "Project not found");
+        }
+
+        const groupCount = await projectRepository.checkTotalActiveGroups(projectId);
+        if (groupCount > 0) {
+            throw new AppError(409, "PROJECT_HAS_GROUPS", `This project has group(s). Please remove them first.`);
+        }
+
+        await projectRepository.remove(projectId);
     }
 };

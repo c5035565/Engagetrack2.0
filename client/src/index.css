@@ -69,3 +69,26 @@ main {
 .project-details dd {
   margin: 0; 
 }
+
+/* popup form */
+.modal {
+  border: none;
+  border-radius: 8px;
+  padding: 24px;
+  max-width: 480px;
+  width: calc(100% - 32px); 
+}
+
+.modal::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.buttons{
+  display: flex;
+  gap: 10px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  margin-top: 20px;
+}
+

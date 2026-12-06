@@ -36,4 +36,12 @@ export const projectRepository = {
             data: { ...data, description: data.description ?? null},
         });
     },
+
+    remove(id: number) {
+        return prisma.project.update({ where: { id }, data: { status: "Removed" } });
+    },
+
+    checkTotalActiveGroups(projectId: number) {
+        return prisma.projectGroup.count({ where: { projectId, status: "Active" } }); 
+    }
 };

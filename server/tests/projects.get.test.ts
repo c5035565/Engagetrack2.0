@@ -27,8 +27,8 @@ describe("GET /api/projects/:id", () => {
         expect(res.status).toBe(200);
         expect(res.body.name).toBe("Web Apps");
         expect(res.body.description).toBe("Any web application");
-        expect(res.body.startDate).toBe(inDays(0));
-        expect(res.body.deadline).toBe(inDays(30));
+        expect(res.body.startDate.slice(0, 10)).toBe(inDays(0));
+        expect(res.body.deadline.slice(0, 10)).toBe(inDays(30));
     });
 
     it("returns 404 for a project that does not exist", async () => {

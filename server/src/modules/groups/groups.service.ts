@@ -27,4 +27,15 @@ export const groupService = {
 
         return groupRepository.create({ projectId, name: input.name, createdById: lecturerId });
     },
+
+    async remove(projectId: number, groupId: number) {
+        await getActiveProject(projectId);
+        const group = await groupRepository.findById(projectId, groupId);
+
+        if (!group || group.status === "Removed" || group.projectId !== projectId) {
+            throw new AppError(404, "NOT_FOUND", "Group not found");
+        }
+
+        await groupRepository.remove(groupId);
+    }
 };

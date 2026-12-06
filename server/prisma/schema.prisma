@@ -30,14 +30,18 @@ model Project {
   groups      ProjectGroup[]
 }
 
-model ProjectGroup {
-  id          Int      @id @default(autoincrement())
-  name        String   @db.VarChar(100)
-  projectId   Int                                              
-  project     Project  @relation(fields: [projectId], references: [id])
-  createdById Int
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+enum GroupStatus {
+  Active
+  Removed
+}
 
-  @@unique([projectId, name])  
+model ProjectGroup {
+  id          Int         @id @default(autoincrement())
+  name        String      @db.VarChar(100)
+  status      GroupStatus @default(Active)
+  projectId   Int                                              
+  project     Project      @relation(fields: [projectId], references: [id])
+  createdById Int
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
 }

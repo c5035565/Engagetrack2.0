@@ -19,3 +19,7 @@ export function createGroup(projectId: number, name: string) {
 export function listGroups(projectId: number) {
     return fetchApi<Group[]>(`/api/projects/${projectId}/groups`);
 }
+
+export function removeGroup(projectId: number, groupId: number) {
+    return fetchApi<null>(`/api/projects/${projectId}/groups/${groupId}`, { method: "DELETE" });
+}
