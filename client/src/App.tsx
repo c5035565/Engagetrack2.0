@@ -1,8 +1,9 @@
 import { useState } from "react";
+import { Route, Routes } from "react-router";
 import { storeToken } from "./api/client";
-import { LoginForm, type AuthUser } from "./features/auth/LoginForm.tsx";
-import { CreateProjectForm } from "./features/projects/CreateProjectForm";
-import { ProjectList } from "./features/projects/ProjectList";
+import { LoginForm, type AuthUser } from "./features/auth/LoginForm";
+import { ProjectDetailsPage } from "./features/projects/ProjectDetailsPage";
+import { ProjectsPage } from "./features/projects/ProjectsPage";
 import "./App.css";
 
 function getStoredUser(): AuthUser | null {
@@ -57,8 +58,10 @@ export default function App() {
         </button>
       </header>
 
-      <CreateProjectForm onCreated={refresh} />
-      <ProjectList refreshKey={refreshKey} />
+      <Routes>
+        <Route path="/" element={<ProjectsPage refreshKey={refreshKey} onChanged={refresh} />} />
+        <Route path="/projects/:id" element={<ProjectDetailsPage key={refreshKey} />} />
+      </Routes>
     </main>
   );
 }

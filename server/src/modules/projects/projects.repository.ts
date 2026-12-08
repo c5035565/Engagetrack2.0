@@ -8,8 +8,8 @@ function todayUtc() {
 }
 
 export const projectRepository = {
-    findActiveProjectByName(name: string) {
-        return prisma.project.findFirst({ where: { name, status: "Active" } });
+    findActiveProjectByName(name: string, excludeId?: number) {
+        return prisma.project.findFirst({ where: { name, status: "Active", id: excludeId ? { not: excludeId } : undefined } });
     },
 
     create(data: { name: string; description?: string; startDate: Date; deadline: Date; createdById: number }) {
@@ -25,4 +25,23 @@ export const projectRepository = {
 
         return prisma.project.findMany({ where, orderBy: { name: "asc" } });
     },
+
+    findById(id: number) {
+        return prisma.project.findUnique({ where: {id}});
+    },
+
+    update(id: number, data: {name: string, description?: string, startDate: Date, deadline: Date}) {
+        return prisma.project.update({
+            where: {id},
+            data: { ...data, description: data.description ?? null},
+        });
+    },
+
+    remove(id: number) {
+        return prisma.project.update({ where: { id }, data: { status: "Removed" } });
+    },
+
+    checkTotalActiveGroups(projectId: number) {
+        return prisma.projectGroup.count({ where: { projectId, status: "Active" } }); 
+    }
 };

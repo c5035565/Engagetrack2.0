@@ -41,3 +41,15 @@ export async function fetchApi<T>(path: string, options: RequestInit = {}): Prom
 
     return body as T;
 }
+
+export function getCurrentUser(): { userId: number; role: "Lecturer" | "Student" } | null {
+    const token = storeToken.get();
+    if (!token) return null;
+    try {
+        const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+        const payload = JSON.parse(atob(base64)); 
+        return { userId: payload.userId, role: payload.role };
+    } catch {
+        return null; 
+    }
+}
