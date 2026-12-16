@@ -1,11 +1,19 @@
-import { useState } from "react";
-import { ApiError, fetchApi, storeToken } from "../api/client";
+import { useEffect, useState } from "react";
+import { ApiError, fetchApi, storeToken, UNAUTHORIZED_EVENT } from "../api/client";
 
-type Role = "Lecturer" | "Student";
+type Role = "Lecturer" | "Student" | "Admin";
 
-export function DevLogin({ onChange }: {onChange: () => void }) {
+export function DevLogin({ onChange }: { onChange: () => void }) {
     const [current, setCurrent] = useState<Role | null>(null);
     const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        function handleUnauthorized() {
+            setCurrent(null);
+        }
+        window.addEventListener(UNAUTHORIZED_EVENT, handleUnauthorized);
+        return () => window.removeEventListener(UNAUTHORIZED_EVENT, handleUnauthorized);
+    }, []);
 
     async function loginRole(userId: number, role: Role) {
         setError(null);
@@ -32,8 +40,10 @@ export function DevLogin({ onChange }: {onChange: () => void }) {
         <section>
             <p>Dev login (temporary) as: {current ?? "not logged in"}</p>
             <button type="button" onClick={() => loginRole(1, "Lecturer")}>Lecturer</button>
-            <button type="button" onClick={() => loginRole(2, "Student")}> Student</button>
+            <button type="button" onClick={() => loginRole(2, "Student")}>Student</button>
+            <button type="button" onClick={() => loginRole(3, "Admin")}>Admin</button>
             <button type="button" onClick={logout}>Log out</button>
+            {error && <p>{error}</p>}
         </section>
     );
 }

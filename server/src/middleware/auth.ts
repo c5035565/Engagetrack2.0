@@ -2,7 +2,7 @@ import jwt from "jsonwebtoken";
 import type { Request, Response, NextFunction } from "express";
 import { AppError } from "../lib/errors";
 
-export type Role = "Lecturer" | "Student";
+export type Role = "Lecturer" | "Student"| "Admin";
 export interface AuthUser { userId: number; role: Role }
 
 export function authenticate(req: Request, res: Response, next: NextFunction) {
@@ -19,10 +19,11 @@ export function authenticate(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
-export function requireRole(role: Role) {
+export function requireRole(...roles: Role[]) {
   return (req: Request, res: Response, next: NextFunction) => {
     if (!req.user) throw new AppError(401, "UNAUTHENTICATED", "Login required");
-    if (req.user.role !== role) throw new AppError(403, "FORBIDDEN", "Not allowed");
+    if (!roles.includes(req.user.role)) throw new AppError(403, "FORBIDDEN", "Not allowed");
     next();
   };
+
 }
