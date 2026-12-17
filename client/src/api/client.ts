@@ -35,23 +35,34 @@ export async function fetchApi<T>(path: string, options: RequestInit = {}): Prom
   const res = await fetch(path, { ...options, headers });
   const body = await res.json().catch(() => null);
 
-  if (!res.ok) {
+  if (!res.ok) { 
+
+    const error = body?.error;
+
     if (res.status === 401 && !path.startsWith("/api/auth/login")) {
       storeToken.clear();
       localStorage.removeItem("engagetrack.user");
-      window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+      window.dispatchEvent(
+        new CustomEvent(UNAUTHORIZED_EVENT, {
+          detail: {
+            code: error?.code ?? "UNAUTHENTICATED",
+            message:
+              error?.code === "SESSION_EXPIRED"
+                ? "Your session has expired due to 30 minutes of inactivity. Please log in again."
+                : "Please log in to continue.",
+          },
+        })
+      );
     }
 
-    const error = body?.error;
     throw new ApiError(
       res.status,
       error?.code ?? "UNKNOWN",
       error?.message ?? `Request failed (${res.status})`,
       error?.details ?? []
     );
-  }
-
-  return body as T;
+  } 
+return body as T;
 }
 
 export function getCurrentUser(): { userId: number; role: "Student" | "Lecturer" | "Admin" } | null {
