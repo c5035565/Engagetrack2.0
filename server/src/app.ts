@@ -3,7 +3,11 @@ import { prisma } from "./lib/prisma";
 import { projectsRouter } from "./modules/projects/projects.routes";
 import { devAuthRouter } from "./dev/devAuth.routes";
 import { errorHandler } from "./middleware/errorHandler";
-import { groupsRouter } from "./modules/groups/groups.routes";
+import { groupsRouter } from "./modules/groups/groups.routes"; 
+
+import { authRouter } from "./modules/auth/auth.routes";
+// ...
+
 
 export const app = express();
 app.use(express.json());
@@ -26,4 +30,5 @@ if (process.env.ENABLE_DEV_AUTH === "true") {
   app.use("/api/dev", devAuthRouter);
 }
 
-app.use(errorHandler);
+app.use(errorHandler); 
+app.use("/api/auth", authRouter);
