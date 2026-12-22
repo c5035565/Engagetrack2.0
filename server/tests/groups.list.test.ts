@@ -32,7 +32,7 @@ afterAll(async () => {
     await prisma.$disconnect();
 })
 
-describe("GET /api/projects/:projectId/groups (US-S3-01)", () => {
+describe("GET /api/projects/:projectId/groups", () => {
     it("list active groups that only belong to this project in an alphabetical order", async() => {
         await prisma.projectGroup.createMany({
             data: [

@@ -4,6 +4,8 @@ import { projectsRouter } from "./modules/projects/projects.routes";
 import { devAuthRouter } from "./dev/devAuth.routes";
 import { errorHandler } from "./middleware/errorHandler";
 import { groupsRouter } from "./modules/groups/groups.routes";
+import { membersRouter } from "./modules/memberships/memberships.routes";
+import { studentsRouter } from "./modules/students/students.routes";
 
 export const app = express();
 app.use(express.json());
@@ -19,7 +21,8 @@ app.get("/api/system/db", async (req, res) => {
 
 app.use("/api/projects", projectsRouter);
 app.use("/api/projects/:projectId/groups", groupsRouter);
-
+app.use("/api/projects/:projectId/groups/:groupId/members", membersRouter);
+app.use("/api/students", studentsRouter);
 
 
 if (process.env.ENABLE_DEV_AUTH === "true") {

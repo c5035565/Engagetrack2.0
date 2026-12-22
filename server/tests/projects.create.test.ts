@@ -24,7 +24,7 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-describe("POST /api/projects (US-S2-01)", () => {
+describe("POST /api/projects", () => {
     it("lecturer creates a project (201)", async () => {
         const res = await request(app)
         .post(url)

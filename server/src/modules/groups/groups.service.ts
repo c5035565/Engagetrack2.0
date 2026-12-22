@@ -28,14 +28,21 @@ export const groupService = {
         return groupRepository.create({ projectId, name: input.name, createdById: lecturerId });
     },
 
-    async remove(projectId: number, groupId: number) {
+    async getActiveGroup(projectId: number, groupId: number) {
         await getActiveProject(projectId);
         const group = await groupRepository.findById(projectId, groupId);
-
         if (!group || group.status === "Removed" || group.projectId !== projectId) {
             throw new AppError(404, "NOT_FOUND", "Group not found");
         }
+        return group;
+    },
 
+    async remove(projectId: number, groupId: number) {
+        await groupService.getActiveGroup(projectId, groupId);
+        const memberCount = await groupRepository.countActiveMembers(groupId);
+        if (memberCount > 0) {
+            throw new AppError(409, "GROUP_HAS_MEMBERS", `This group still has ${memberCount} member(s). Remove them first.`);
+        }
         await groupRepository.remove(groupId);
-    }
+    },
 };

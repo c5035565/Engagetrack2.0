@@ -1,0 +1,7 @@
+[
+  { "id": 1, "name": "James Brown", "email": "james.brown@uni.ac.uk" },
+  { "id": 2, "name": "Joes Carter", "email": "joes.carter@uni.ac.uk" },
+  { "id": 3, "name": "Alice Taylor", "email": "alice.taylor@uni.ac.uk" },
+  { "id": 4, "name": "Leo Wilson", "email": "leo.wilson@uni.ac.uk" },
+  { "id": 5, "name": "Hannah Jones", "email": "hannah.jones@uni.ac.uk" }
+]

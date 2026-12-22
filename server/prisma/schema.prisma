@@ -44,4 +44,22 @@ model ProjectGroup {
   createdById Int
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
+  memberships GroupMembership[]
+}
+
+enum GroupMembershipStatus {
+  Active
+  Removed
+}
+
+model GroupMembership {
+  id          Int                   @id @default(autoincrement())
+  groupId     Int
+  group       ProjectGroup          @relation(fields: [groupId], references: [id])
+  studentId   Int              
+  status      GroupMembershipStatus @default(Active)
+  addedById   Int              
+  addedAt     DateTime              @default(now())
+  removedById Int?             
+  removedAt   DateTime?
 }

@@ -48,6 +48,13 @@ describe("DELETE /api/projects/:projectId/groups/:groupId", () => {
         expect(removed?.status).toBe("Removed");
     });
 
+    it("refuses to remove a group with members (409)", async () => {
+        await prisma.groupMembership.create({ data: { groupId, studentId: 101, addedById: 1 } });
+        const res = await request(app).delete(url()).set("Authorization", auth());
+        expect(res.status).toBe(409);
+        expect(res.body.error.code).toBe("GROUP_HAS_MEMBERS");
+    });
+
     it("rejects a request with no token (401)", async () => {
         const res = await request(app).delete(url());
         expect(res.status).toBe(401);

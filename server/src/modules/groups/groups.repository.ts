@@ -19,5 +19,9 @@ export const groupRepository = {
 
     remove(groupId: number) {
         return prisma.projectGroup.update({ where: { id: groupId }, data: { status: "Removed" } });
-    }
+    },
+
+    countActiveMembers(groupId: number) {
+        return prisma.groupMembership.count({ where: { groupId, status: "Active" } });
+    },
 };

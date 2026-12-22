@@ -36,7 +36,7 @@ afterAll(async () => {
     await prisma.$disconnect();
 });
 
-describe("PUT /api/projects/:id (US-S2-03)", () => {
+describe("PUT /api/projects/:id", () => {
     it("lecturer edits a project (200)", async () => {
         const res = await request(app).put(url()).set("Authorization", auth())
             .send(sample({ name: "University Web App"}));

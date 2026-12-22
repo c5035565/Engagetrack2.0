@@ -32,7 +32,7 @@ afterAll(async () => {
     await prisma.$disconnect();
 })
 
-describe("POST /api/projects/:projectId/groups (US-S3-01)", () => {
+describe("POST /api/projects/:projectId/groups", () => {
     it("lecturer creates a group in a existing project (201)", async() => {
         const res = await request(app).post(url()).set("Authorization", auth()).send(({ name: "Group A"}));
         expect(res.status).toBe(201);

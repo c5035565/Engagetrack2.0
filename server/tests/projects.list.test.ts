@@ -27,7 +27,7 @@ afterAll(async () => {
     await prisma.$disconnect();
 });
 
-describe("GET /api/projects (US-S2-04)", () => {
+describe("GET /api/projects", () => {
     it("displays current projects by default", async () => {
         const res = await request(app).get(url).set("Authorization", auth());
         expect(res.status).toBe(200);
