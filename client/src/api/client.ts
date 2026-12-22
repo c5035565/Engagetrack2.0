@@ -7,6 +7,23 @@ export const storeToken = {
   clear: () => localStorage.removeItem(TOKEN),
 };
 
+export async function requestPasswordReset(email: string): Promise<{ message: string }> {
+  return fetchApi<{ message: string }>("/api/auth/forgot-password", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function resetPassword(
+  token: string,
+  password: string
+): Promise<{ message: string }> {
+  return fetchApi<{ message: string }>("/api/auth/reset-password", {
+    method: "POST",
+    body: JSON.stringify({ token, password }),
+  });
+}
+
 export class ApiError extends Error {
   status: number;
   code: string;
@@ -35,8 +52,7 @@ export async function fetchApi<T>(path: string, options: RequestInit = {}): Prom
   const res = await fetch(path, { ...options, headers });
   const body = await res.json().catch(() => null);
 
-  if (!res.ok) { 
-
+  if (!res.ok) {
     const error = body?.error;
 
     if (res.status === 401 && !path.startsWith("/api/auth/login")) {
@@ -61,8 +77,8 @@ export async function fetchApi<T>(path: string, options: RequestInit = {}): Prom
       error?.message ?? `Request failed (${res.status})`,
       error?.details ?? []
     );
-  } 
-return body as T;
+  }
+  return body as T;
 }
 
 export function getCurrentUser(): { userId: number; role: "Student" | "Lecturer" | "Admin" } | null {
