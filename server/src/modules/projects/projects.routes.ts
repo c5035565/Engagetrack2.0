@@ -2,10 +2,12 @@ import { Router } from "express";
 import { authenticate, requireRole } from "../../middleware/auth";
 import { projectController } from "./projects.controller";
 
-export const projectsRouter = Router();
+export const projectsRouter = Router();  
 
-projectsRouter.post("/", authenticate, requireRole("Lecturer"), projectController.create);
-projectsRouter.get("/", authenticate, requireRole("Lecturer"), projectController.list);
-projectsRouter.put("/:id", authenticate, requireRole("Lecturer"), projectController.update);
-projectsRouter.get("/:id", authenticate, requireRole("Lecturer"), projectController.getProjectById);
-projectsRouter.delete("/:id", authenticate, requireRole("Lecturer"), projectController.remove);
+
+projectsRouter.use(authenticate);
+projectsRouter.post("/", requireRole("Lecturer", "Admin"), projectController.create);
+projectsRouter.get("/", requireRole("Lecturer", "Admin"), projectController.list);
+projectsRouter.put("/:id", requireRole("Lecturer", "Admin"), projectController.update);
+projectsRouter.get("/:id", requireRole("Lecturer", "Admin"), projectController.getProjectById);
+projectsRouter.delete("/:id", requireRole("Lecturer", "Admin"), projectController.remove);

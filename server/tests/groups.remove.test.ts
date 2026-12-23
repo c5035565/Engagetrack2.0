@@ -39,12 +39,11 @@ afterAll(async () => {
 })
 
 describe("DELETE /api/projects/:projectId/groups/:groupId", () => {
-    it ("lecturer removes a project group and its status becomes Removed", async() => {
+    it("lecturer removes a project group and its status becomes Removed", async () => {
         const res = await request(app).delete(url()).set("Authorization", auth());
-        console.log(res.body);
         expect(res.status).toBe(204);
 
-        const removed = await prisma.projectGroup.findUnique({ where: { id: groupId }});
+        const removed = await prisma.projectGroup.findUnique({ where: { id: groupId } });
         expect(removed?.status).toBe("Removed");
     });
 
@@ -64,4 +63,4 @@ describe("DELETE /api/projects/:projectId/groups/:groupId", () => {
         const res = await request(app).delete(url()).set("Authorization", auth(student));
         expect(res.status).toBe(403);
     });
-})
+});
