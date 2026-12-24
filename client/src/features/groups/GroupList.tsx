@@ -93,11 +93,11 @@ export function GroupList({ projectId, refreshKey, isLecturer, onRemoved }: {
 
             <ul className="group-list" aria-label="Groups in this project">
                 {groups.map((g) => (
-                    <li key={g.id}>
+                    <li key={g.id} className="each-group">
                         <h4>
                             {g.name}{" "}
                             {isLecturer && (
-                                <button type="button" onClick={() => openRemoveModal(g)} aria-label={`Remove group ${g.name}`}>
+                                <button type="button" className="button-danger" onClick={() => openRemoveModal(g)} aria-label={`Remove group ${g.name}`}>
                                     Remove group
                                 </button>
                             )}

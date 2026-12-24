@@ -8,7 +8,7 @@ import { resetDb } from "./helpers/resetDb";
 
 const auth = (user = lecturer) => `Bearer ${fakeToken(user)}`;
 const day = (n: number) => new Date(inDays(n));
-const JAMES = 1; 
+const JAMES = 101; 
 const JOES = 2;
 
 let projectId: number;

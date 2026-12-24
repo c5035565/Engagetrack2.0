@@ -107,11 +107,9 @@ export function GroupMembers({ projectId, group, students, isLecturer }: {
                         <li key={m.id}>
                             {m.studentName}{" "}
                             {isLecturer && (
-                                <button
-                                    type="button"
+                                <button type="button" className="button-secondary"
                                     onClick={() => setMemberToRemove(m)}
-                                    aria-label={`Remove ${m.studentName} from ${group.name}`}
-                                >
+                                    aria-label={`Remove ${m.studentName} from ${group.name}`}>
                                     Remove
                                 </button>
                             )}

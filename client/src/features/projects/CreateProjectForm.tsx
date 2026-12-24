@@ -97,17 +97,17 @@ export function CreateProjectForm({ onCreated, onCancel }: {
                     aria-describedby={fieldErrors.deadline ? "deadline-error" : undefined} required />
                 
                 {fieldErrors.deadline && (
-                    <p id="deadline-error" style={{ color: "#b00020" }}>
+                    <p id="deadline-error" className="error-text">
                         {fieldErrors.deadline}
                     </p>
                 )}
             </div>
 
             <button type="submit" disabled={submitting}>{submitting ? "Creating..." : "Create project"}</button>
-            <button type="button" onClick={onCancel}>Cancel</button>
+            <button type="button" className="button-secondary" onClick={onCancel}>Cancel</button>
 
             {formError && (
-                <p role="alert" style={{ color: "#b00020" }}>
+                <p role="alert" className="error-text">
                     Error: {formError}
                 </p>
             )}

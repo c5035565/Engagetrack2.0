@@ -10,10 +10,13 @@ export function ProjectsPage({ refreshKey, onChanged }: {
     refreshKey: number;
     onChanged: () => void; 
 }) {
+    document.title="Projects";
     const location = useLocation();
-    const [showCreateForm, setShowCreateForm] = useState(false);
-    const [message, setMessage] = useState<string>(location.state?.message ?? "");
     const isLecturer = getCurrentUser()?.role === "Lecturer";
+
+    // auto-open if come from home page shortcut
+    const [showCreateForm, setShowCreateForm] = useState(location.state?.openCreate === true && isLecturer);;
+    const [message, setMessage] = useState<string>(location.state?.message ?? "");
 
     function handleCreated(project: Project) {
         setShowCreateForm(false);

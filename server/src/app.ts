@@ -5,7 +5,7 @@ import { groupsRouter } from "./modules/groups/groups.routes";
 import { membersRouter } from "./modules/memberships/memberships.routes";
 import { studentsRouter } from "./modules/students/students.routes";
 import { authRouter } from "./modules/auth/auth.routes";
-import { devAuthRouter } from "./dev/devAuth.routes";
+import { demoAuthRouter } from "./dev/demoAuth.routes";
 import { errorHandler } from "./middleware/errorHandler";
 
 export const app = express();
@@ -26,9 +26,8 @@ app.use("/api/projects/:projectId/groups", groupsRouter);
 app.use("/api/projects/:projectId/groups/:groupId/members", membersRouter);
 app.use("/api/students", studentsRouter);
 
-if (process.env.ENABLE_DEV_AUTH === "true") {
-    app.use("/api/dev", devAuthRouter);
-}
+//demo login (pls commented this out after adding the real login page)
+app.use("/api/demo", demoAuthRouter);
 
 // Must stay LAST: it catches errors from every route above it
 app.use(errorHandler);

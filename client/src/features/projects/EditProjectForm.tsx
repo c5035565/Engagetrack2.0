@@ -101,20 +101,20 @@ export function EditProjectForm({ project, whenSaved, whenCancel }: {
                     aria-describedby={fieldErrors.deadline ? "edit-deadline-error" : undefined} required />
                 
                 {fieldErrors.deadline && (
-                    <p id="edit-deadline-error" style={{ color: "#b00020" }}>
+                    <p id="edit-deadline-error" className="error-text">
                         {fieldErrors.deadline}
                     </p>
                 )}
             </div>
 
             {formError && (
-                <p role="alert" style={{ color: "#b00020" }}>
+                <p role="alert" className="error-text">
                     Error: {formError}
                 </p>
             )}
 
             <button type="submit" disabled={saving}>{saving ? "Saving..." : "Save changes"}</button>
-            <button type="button" onClick={whenCancel}>Cancel</button>
+            <button type="button" className="button-secondary" onClick={whenCancel}>Cancel</button>
         </form>
     );
 }

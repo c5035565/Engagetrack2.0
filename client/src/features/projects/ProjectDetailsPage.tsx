@@ -40,6 +40,8 @@ export function ProjectDetailsPage() {
     const [isRemoving, setIsRemoving] = useState(false);
     const [removeError, setRemoveError] = useState<string | null>(null);
 
+
+    document.title = `${project ? project.name : "Project Details"}`;
     useEffect(() => {;
         async function loadProject() {
             try {
@@ -74,7 +76,7 @@ export function ProjectDetailsPage() {
         return (
             <section>
                 <p role="alert">Error: {error}</p>
-                <Link to="/">Back to projects</Link>
+                <Link to="/projects">Back to projects</Link>
             </section>
         );
     }
@@ -120,11 +122,12 @@ export function ProjectDetailsPage() {
     function handleRemovedGroup(group: Group) {
         setMessage(`Group "${group.name}" was removed.`);
         setGroupsRefreshKey((k) => k + 1); 
+        navigate("/projects");
     }
 
     return (
         <section aria-labelledby="project-heading">
-            <p><Link to="/">Back to projects</Link></p>
+            <p><Link to="/projects">Back to projects</Link></p>
             <h2 id="project-heading" ref={headingRef} tabIndex={-1}>{project.name}</h2>
 
             <dl className="project-details">
@@ -139,7 +142,7 @@ export function ProjectDetailsPage() {
             {isLecturer && !editing && (
                 <div className="project-actions">
                     <button type="button" onClick={() => { setMessage(""); setEditing(true); }}>Edit project</button>
-                    <button type="button" onClick={openRemoveModal}>Remove project</button>
+                    <button className="button-danger" type="button" onClick={openRemoveModal}>Remove project</button>
                     {removeError && <p role="alert" className="error-text">Error: {removeError}</p>}
                 </div>
             )}

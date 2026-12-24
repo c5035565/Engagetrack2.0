@@ -17,7 +17,6 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
     const [projects, setProjects] = useState<Project[]>([]);
     const [error, setError] = useState<string | null>(null);
 
-    const [reload, setReload] = useState(0);           
     const [message, setMessage] = useState("");                     
     const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -35,7 +34,7 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
             }
         }
         loadList();
-    }, [query, period, refreshKey, reload]);
+    }, [query, period, refreshKey]);
 
     function handleSearch(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault();

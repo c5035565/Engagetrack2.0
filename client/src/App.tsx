@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react"; 
 import { Link, Route, Routes, useNavigate } from "react-router";
 import { UNAUTHORIZED_EVENT } from "./api/client";
-import { DevLogin } from "./dev/devLogin";
+import { DemoLogin } from "./demo/DemoLogin";
 import { ForgotPasswordPage } from "./features/auth/forgotpassword";
 import { ResetPasswordPage } from "./features/auth/resetpassword";
 import { ProjectDetailsPage } from "./features/projects/ProjectDetailsPage";
 import { ProjectsPage } from "./features/projects/ProjectsPage";
+import { NavBar } from "./components/NavBar";
+import { HomePage } from "./features/HomePage";
 import "./App.css";
 
 export default function App() {
@@ -25,19 +27,32 @@ export default function App() {
   return (
     <main className="app-shell">
       <header className="app-header">
-        <h1>EngageTrack2.0</h1> 
+        <div className="header-top">
+            <h1 className="app-title"><Link to="/">EngageTrack</Link></h1>
+            <NavBar />
+        </div>
 
-        <DevLogin onChange={refresh} /> 
+        <DemoLogin onChange={refresh} /> 
         <p style={{ marginTop: "0.5rem" }}>
   <Link to="/forgot-password">Forgot password?</Link>
 </p>
       </header>
 
       <Routes>
-        <Route path="/" element={<ProjectsPage refreshKey={refreshKey} onChanged={refresh} />} />
+        <Route path="/" element={<HomePage />} />
+        <Route path="/projects" element={<ProjectsPage refreshKey={refreshKey} onChanged={refresh} />} />
         <Route path="/projects/:id" element={<ProjectDetailsPage key={refreshKey} />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+
+
+        {/* no matches URL */}
+        <Route path="*" element={
+          <section>
+            <h2>Page not found</h2>
+            <p><Link to="/">Go to the home page</Link></p>
+          </section>
+        }/>
       </Routes>
     </main>
   );
