@@ -1,6 +1,7 @@
 import { AppError } from "../../lib/errors";
 import { projectRepository } from "./projects.repository";
 import type { CreateProjectInput, EditProjectInput, Period } from "./projects.schema";
+import type { AuthUser } from "../../middleware/auth";
 
 export const projectService = {
     async create(input: CreateProjectInput, lecturerId: number) {
@@ -11,8 +12,10 @@ export const projectService = {
         return projectRepository.create({ ...input, createdById: lecturerId });
     },
 
-    list(search: string | undefined, period: Period) {
-        return projectRepository.findActiveProjects(search, period);
+    list(search: string | undefined, period: Period, user: AuthUser) {
+        //students only see their own
+        const studentId = user.role === "Student" ? user.userId : undefined;
+        return projectRepository.findActiveProjects(search, period, studentId);
     },
 
     async update(input: EditProjectInput, id: number) {
@@ -49,5 +52,13 @@ export const projectService = {
         }
 
         await projectRepository.remove(projectId);
-    }
+    },
+
+    async getForUser(id: number, user: AuthUser) {
+        const project = await projectService.getProjectById(id);
+        if (user.role === "Student" && !(await projectRepository.isStudentInProject(id, user.userId))) {
+            throw new AppError(404, "NOT_FOUND", "Project not found");
+        }
+        return project;
+    },
 };

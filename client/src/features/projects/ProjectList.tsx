@@ -2,6 +2,7 @@ import { useEffect, useState, useRef, type SubmitEvent } from "react";
 import { listProjects, type Project, type Period } from "../../api/projects";
 import { ApiError } from "../../api/client";
 import { Link, useNavigate } from "react-router";
+import { getCurrentUser } from "../../api/client";
 
 function ErrorMessages(err: unknown): string {
     if (err instanceof ApiError && err.code === "UNAUTHENTICATED") return "Please log in first to see the projects.";
@@ -21,7 +22,8 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
     const headingRef = useRef<HTMLHeadingElement>(null);
 
     const navigate = useNavigate();
-    
+    const isLecturer = getCurrentUser()?.role === "Lecturer";
+
     useEffect(() => {
         async function loadList() {
             try {
@@ -47,7 +49,10 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
  
     return (
         <section aria-labelledby="project-list">
-            <h2 id="project-list" ref={headingRef} tabIndex={-1}>Projects</h2>
+            <h2 id="project-list" ref={headingRef} tabIndex={-1}>
+                {isLecturer ? "Projects" : "My projects"}
+            </h2>
+            
             <form role="search" onSubmit={handleSearch}>
                 <label htmlFor="search">Search projects by name</label>
                 <input id="search" type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} />

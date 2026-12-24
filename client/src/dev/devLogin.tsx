@@ -40,7 +40,7 @@ export function DevLogin({ onChange }: { onChange: () => void }) {
         <section>
             <p>Dev login (temporary) as: {current ?? "not logged in"}</p>
             <button type="button" onClick={() => loginRole(1, "Lecturer")}>Lecturer</button>
-            <button type="button" onClick={() => loginRole(2, "Student")}>Student</button>
+            <button type="button" onClick={() => loginRole(3, "Student")}>Student (Alice)</button>
             <button type="button" onClick={() => loginRole(3, "Admin")}>Admin</button>
             <button type="button" onClick={logout}>Log out</button>
             {error && <p>{error}</p>}

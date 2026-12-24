@@ -5,7 +5,7 @@ import { groupService } from "./groups.service";
 export const groupController = {
     async listGroups(req: Request, res: Response) {
         const { projectId } = projectIdParamSchema.parse(req.params);
-        const groups = await groupService.loadGroupsInProject(projectId);
+        const groups = await groupService.loadGroupsInProject(projectId, req.user!);
 
         res.json(groups);
     },

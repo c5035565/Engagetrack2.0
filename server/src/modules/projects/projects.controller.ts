@@ -12,7 +12,7 @@ export const projectController = {
 
     async list(req: Request, res: Response) {
         const { search, period } = projectListSchema.parse(req.query);
-        const projects = await projectService.list(search, period);
+        const projects = await projectService.list(search, period, req.user!);
         res.json(projects);
     },
 
@@ -33,7 +33,7 @@ export const projectController = {
             throw new AppError(400, "VALIDATION_FAILED", "Project id must be a positive whole number");
         }
 
-        const project = await projectService.getProjectById(id);
+        const project = await projectService.getForUser(id, req.user!);
         res.json(project);
     },
 

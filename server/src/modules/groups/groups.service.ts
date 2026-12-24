@@ -1,24 +1,19 @@
 import { AppError } from "../../lib/errors";
-import { projectRepository } from "../projects/projects.repository";
 import { groupRepository } from "./groups.repository";
-import { CreateGroupInput } from "./groups.schema";
-
-async function getActiveProject(projectId: number) {
-    const project = await projectRepository.findById(projectId);
-    if (!project || project.status === "Removed") {
-        throw new AppError(404, "NOT_FOUND", "Project not found");
-    }
-    return project;
-}
+import { projectService } from "../projects/projects.service";
+import type { AuthUser } from "../../middleware/auth";
+import type { CreateGroupInput } from "./groups.schema";
 
 export const groupService = {
-    async loadGroupsInProject(projectId: number) {
-        await getActiveProject(projectId);
-        return groupRepository.findByProject(projectId);
+    async loadGroupsInProject(projectId: number, user: AuthUser) {
+        await projectService.getForUser(projectId, user);
+
+        const studentId = user.role === "Student" ? user.userId : undefined;
+        return groupRepository.findByProject(projectId, studentId);
     },
 
     async create(projectId: number, input: CreateGroupInput, lecturerId: number) {
-        await getActiveProject(projectId);
+        await projectService.getProjectById(projectId); // 404 if missing or removed
 
         const existingGroup = await groupRepository.findByName(projectId, input.name);
         if (existingGroup) {
@@ -29,7 +24,7 @@ export const groupService = {
     },
 
     async getActiveGroup(projectId: number, groupId: number) {
-        await getActiveProject(projectId);
+        await projectService.getProjectById(projectId);
         const group = await groupRepository.findById(projectId, groupId);
         if (!group || group.status === "Removed" || group.projectId !== projectId) {
             throw new AppError(404, "NOT_FOUND", "Group not found");

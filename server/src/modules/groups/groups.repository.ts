@@ -5,8 +5,14 @@ export const groupRepository = {
         return prisma.projectGroup.findFirst({ where: { projectId, name, status: "Active" }});
     },
 
-    findByProject(projectId: number) {
-        return prisma.projectGroup.findMany({ where: {projectId, status: "Active"}, orderBy: { name: "asc" }});
+    findByProject(projectId: number, studentId?: number) {
+        return prisma.projectGroup.findMany({
+            where: {
+                projectId,
+                status: "Active",
+                memberships: studentId !== undefined ? { some: { studentId, status: "Active" } } : undefined,
+            }, orderBy: { name: "asc" },
+        });
     },
 
     findById(projectId: number, groupId: number) {

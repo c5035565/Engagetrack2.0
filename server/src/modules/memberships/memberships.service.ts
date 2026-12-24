@@ -2,6 +2,7 @@ import { AppError } from "../../lib/errors";
 import { groupService } from "../groups/groups.service";
 import { studentDirectory } from "../../stubs/studentDirectory";
 import { membershipRepository } from "./memberships.repository";
+import type { AuthUser } from "../../middleware/auth";
 
 export const membershipService = {
     async add(projectId: number, groupId: number, studentId: number, lecturerId: number) {
@@ -34,10 +35,17 @@ export const membershipService = {
         await membershipRepository.markRemoved(membership.id, lecturerId);
     },
 
-    async listMembers(projectId: number, groupId: number) {
+    async listMembers(projectId: number, groupId: number, user: AuthUser) {
         await groupService.getActiveGroup(projectId, groupId);
+
+        // Students only see their project gp
+        if (user.role === "Student") {
+            const mine = await membershipRepository.findActiveInGroup(groupId, user.userId);
+            if (!mine) throw new AppError(404, "NOT_FOUND", "Group not found");
+        }
+
         const memberships = await membershipRepository.listActiveInGroup(groupId);
-        const students = await studentDirectory.list(); 
+        const students = await studentDirectory.list();
         return memberships.map((m) => ({
             ...m,
             studentName: students.find((s) => s.id === m.studentId)?.name ?? "Unknown student",
