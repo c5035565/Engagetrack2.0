@@ -2,12 +2,11 @@ import { Router, type Request, type Response, type NextFunction } from "express"
 import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { AppError } from "../lib/errors";
-import { studentDirectory } from "../stubs/studentDirectory";
 import type { Role } from "../middleware/auth";
+import { prisma } from "../lib/prisma";
 
 // DEMO LOGIN: a stand-in for real login (S1)
-// Off unless DEMO_LOGIN=true
-// only demo users can log in
+// off unless DEMO_LOGIN=true
 
 interface DemoUser {
     id: number;
@@ -15,16 +14,17 @@ interface DemoUser {
     role: Role;
 }
 
-const demoLecturers: DemoUser[] = [{ id: 1, name: "Smith", role: "Lecturer" }];
-
 async function getDemoUsers(): Promise<DemoUser[]> {
-    const students = await studentDirectory.list();
-    const studentUsers = students.map((s): DemoUser => ({ id: s.id, name: s.name, role: "Student" }));
-    return [...demoLecturers, ...studentUsers]; //joins 2 list
+    const users = await prisma.user.findMany({
+        where: { isActive: true, role: { in: ["Lecturer", "Student"] } },
+        orderBy: { fullName: "asc" },
+        select: { id: true, fullName: true, role: true },
+    });
+    return users.map((u) => ({ id: u.id, name: u.fullName, role: u.role }));
 }
 
 const demoLoginSchema = z.object({
-    userId: z.number("Choose a demo user").int().positive("Choose a demo user"),
+    userId: z.number("Choose a user").int().positive("Choose a user"),
 });
 
 export const demoAuthRouter = Router();

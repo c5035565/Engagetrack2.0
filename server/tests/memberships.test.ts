@@ -5,11 +5,12 @@ import { prisma } from "../src/lib/prisma";
 import { fakeToken, lecturer, student } from "./helpers/fakeAuth";
 import { inDays } from "./helpers/dates";
 import { resetDb } from "./helpers/resetDb";
+import { createTestUsers } from "./helpers/users";
 
 const auth = (user = lecturer) => `Bearer ${fakeToken(user)}`;
 const day = (n: number) => new Date(inDays(n));
-const JAMES = 101; 
-const JOES = 2;
+const JOES = 101; 
+const JAMES = 2;
 
 let projectId: number;
 let otherProjectId: number;
@@ -27,6 +28,8 @@ const removeMember = (studentId: number, gid = groupA) =>
 
 beforeEach(async () => {
     await resetDb();
+    await createTestUsers();
+
     const project = await prisma.project.create({ data: { name: "Web Apps", createdById: 1, startDate: day(-5), deadline: day(30) } });
     const other = await prisma.project.create({ data: { name: "University Website", createdById: 1, startDate: day(-5), deadline: day(30) } });
     projectId = project.id;
@@ -43,29 +46,29 @@ afterAll(async () => {
 //adding member
 describe("POST .../members", () => {
     it("adds a student and a lecturer id who added them (201)", async () => {
-        const res = await add(JAMES);
+        const res = await add(JOES);
         expect(res.status).toBe(201);
         expect(res.body).toMatchObject({
-            studentId: JAMES, groupId: groupA, status: "Active", addedById: lecturer.userId, studentName: "James Brown",
+            studentId: JOES, groupId: groupA, status: "Active", addedById: lecturer.userId, studentName: "Joes Brown",
         });
     });
 
     it("rejects a student who is already in another group of the same project (409)", async () => {
-        await add(JAMES, groupA);
-        const res = await add(JAMES, groupB);
+        await add(JOES, groupA);
+        const res = await add(JOES, groupB);
         expect(res.status).toBe(409);
         expect(res.body.error.code).toBe("ALREADY_GROUPED");
     });
 
     it("rejects adding the same student again to the same group (409)", async () => {
-        await add(JAMES);
-        const res = await add(JAMES);
+        await add(JOES);
+        const res = await add(JOES);
         expect(res.status).toBe(409);
     });
 
     it("allows the same student to be in groups of different projects (201)", async () => {
-        await add(JAMES);
-        const res = await add(JAMES, otherGroup, otherProjectId);
+        await add(JOES);
+        const res = await add(JOES, otherGroup, otherProjectId);
         expect(res.status).toBe(201);
     });
 
@@ -75,12 +78,12 @@ describe("POST .../members", () => {
     });
 
     it("returns 404 when the group belongs to a different project", async () => {
-        const res = await add(JAMES, otherGroup, projectId);
+        const res = await add(JOES, otherGroup, projectId);
         expect(res.status).toBe(404);
     });
 
     it("rejects student adding student (403)", async () => {
-        const res = await add(JAMES, groupA, projectId, student);
+        const res = await add(JOES, groupA, projectId, student);
         expect(res.status).toBe(403);
     });
 });
@@ -88,18 +91,18 @@ describe("POST .../members", () => {
 //removing members
 describe("DELETE .../members/:studentId", () => {
     it("removes the student from a group but keeps in history (204)", async () => {
-        await add(JAMES);
-        const res = await removeMember(JAMES);
+        await add(JOES);
+        const res = await removeMember(JOES);
         expect(res.status).toBe(204);
 
-        const history = await prisma.groupMembership.findMany({ where: { studentId: JAMES } });
+        const history = await prisma.groupMembership.findMany({ where: { studentId: JOES } });
         expect(history).toHaveLength(1); 
         expect(history[0]).toMatchObject({ status: "Removed", removedById: lecturer.userId });
         expect(history[0].removedAt).not.toBeNull();
     });
 
     it("returns 404 when the student is not in the group", async () => {
-        const res = await removeMember(JOES);
+        const res = await removeMember(JAMES);
         expect(res.status).toBe(404);
     });
 });
@@ -107,11 +110,11 @@ describe("DELETE .../members/:studentId", () => {
 //list members
 describe("GET .../members", () => {
     it("lists only active members", async () => {
-        await add(JAMES);
         await add(JOES);
-        await removeMember(JOES);
+        await add(JAMES);
+        await removeMember(JAMES);
         const res = await request(app).get(membersUrl()).set("Authorization", auth());
         expect(res.status).toBe(200);
-        expect(res.body.map((m: { studentName: string }) => m.studentName)).toEqual(["James Brown"]);
+        expect(res.body.map((m: { studentName: string }) => m.studentName)).toEqual(["Joes Brown"]);
     });
 });

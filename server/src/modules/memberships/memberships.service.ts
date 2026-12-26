@@ -1,6 +1,6 @@
 import { AppError } from "../../lib/errors";
 import { groupService } from "../groups/groups.service";
-import { studentDirectory } from "../../stubs/studentDirectory";
+import { studentDirectory } from "../students/studentDirectory";
 import { membershipRepository } from "./memberships.repository";
 import type { AuthUser } from "../../middleware/auth";
 
