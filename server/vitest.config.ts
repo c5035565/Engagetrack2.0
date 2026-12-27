@@ -4,5 +4,9 @@ export default defineConfig({
   test: {
     setupFiles: ["./tests/setup.ts"],
     fileParallelism: false,
+    coverage: {
+        include: ["src/**"],
+        reporter: ["text", "html"],
+    },
   },
 });
