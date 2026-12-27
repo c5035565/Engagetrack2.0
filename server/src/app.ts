@@ -7,7 +7,10 @@ import { studentsRouter } from "./modules/students/students.routes";
 import { authRouter } from "./modules/auth/auth.routes";
 import { demoAuthRouter } from "./dev/demoAuth.routes";
 import { errorHandler } from "./middleware/errorHandler";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
+const clientDist = fileURLToPath(new URL("../../client/dist", import.meta.url));
 export const app = express();
 app.use(express.json());
 
@@ -29,5 +32,14 @@ app.use("/api/students", studentsRouter);
 //demo login (pls commented this out after adding the real login page)
 app.use("/api/demo", demoAuthRouter);
 
-// Must stay LAST: it catches errors from every route above it
+app.use("/api", (req, res) => {
+    res.status(404).json({ error: { code: "NOT_FOUND", message: "Not found" } });
+});
+
+app.use(express.static(clientDist));
+app.use((req, res, next) => {
+    if (req.method !== "GET") return next();
+    res.sendFile(path.join(clientDist, "index.html"));
+});
+
 app.use(errorHandler);
