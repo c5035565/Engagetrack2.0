@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { authenticate, requireRole } from "../../middleware/auth";
-import { studentDirectory } from "../../stubs/studentDirectory";
+import { studentDirectory } from "./studentDirectory";
 
 export const studentsRouter = Router();
 

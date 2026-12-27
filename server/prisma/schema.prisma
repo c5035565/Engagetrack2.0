@@ -18,8 +18,6 @@ model Project {
   deadline    DateTime       @db.Date
   startDate   DateTime       @db.Date
   groups      ProjectGroup[]
-
-  @@map("project")
 }
 
 model ProjectGroup {
@@ -34,7 +32,6 @@ model ProjectGroup {
   memberships GroupMembership[]
 
   @@index([projectId], map: "ProjectGroup_projectId_fkey")
-  @@map("projectgroup")
 }
 
 model GroupMembership {
