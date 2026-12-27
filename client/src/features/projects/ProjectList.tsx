@@ -17,7 +17,6 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
     const [projects, setProjects] = useState<Project[]>([]);
     const [error, setError] = useState<string | null>(null);
 
-    const [message, setMessage] = useState("");                     
     const headingRef = useRef<HTMLHeadingElement>(null);
 
     const navigate = useNavigate();
@@ -64,8 +63,6 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
                     <option value="all">All projects</option>
                 </select>
             </form>
-
-            <p>{message}</p>
 
             {projects && projects.length > 0 && (
                 <div className="table-container">
