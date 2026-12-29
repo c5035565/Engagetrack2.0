@@ -8,6 +8,7 @@ import { GroupList } from "../groups/GroupList";
 import ConfirmationModal from "../../components/ConfirmationModal";
 import type { Group } from "../../api/groups";
 import Modal from "../../components/Modal";
+import { ActionMenu } from "../../components/ActionMenu";
 
 function detailError(err: unknown): string {
     if (err instanceof ApiError && err.code === "UNAUTHENTICATED") return "Please log in first.";
@@ -57,6 +58,32 @@ export function ProjectDetailsPage() {
         loadProject();
     }, [projectId]);
 
+    //status message time out
+    useEffect(() => {
+        if (!message) return;
+
+        const timer = setTimeout(() => {
+            setMessage("");
+        }, 3000);
+
+        return () => clearTimeout(timer);
+    }, [message]);
+
+    // error message time out
+    useEffect(() => {
+        if (!removeError) return;
+
+        const timer = setTimeout(() => {
+            setRemoveError(null);
+        }, 3000);
+
+        return () => clearTimeout(timer);
+    }, [removeError]);
+
+    function startEdit() {
+        setMessage("");
+        setEditing(true);
+    }
 
     function handleSaved(updated: Project) {
         setProject(updated); 
@@ -128,7 +155,20 @@ export function ProjectDetailsPage() {
     return (
         <section aria-labelledby="project-heading">
             <p><Link to="/projects">Back to projects</Link></p>
-            <h2 id="project-heading" ref={headingRef} tabIndex={-1}>{project.name}</h2>
+            <div className="page-title-row">
+                <h2 id="project-heading" ref={headingRef} tabIndex={-1}>{project.name}</h2>
+                {isLecturer && !editing && (
+                    <ActionMenu
+                        className="actions-compact"
+                        label={`Actions for ${project.name}`}
+                        items={[
+                            { label: "Edit project", onClick: startEdit },
+                            { label: "Remove project", onClick: openRemoveModal, danger: true },
+                        ]}
+                    />
+                )}
+            </div>
+
 
             <dl className="project-details">
                 <dt>Description</dt>
@@ -140,12 +180,12 @@ export function ProjectDetailsPage() {
             </dl>
 
             {isLecturer && !editing && (
-                <div className="project-actions">
-                    <button type="button" onClick={() => { setMessage(""); setEditing(true); }}>Edit project</button>
-                    <button className="button-danger" type="button" onClick={openRemoveModal}>Remove project</button>
-                    {removeError && <p role="alert" className="error-text">Error: {removeError}</p>}
+                <div className="project-actions actions-inline">
+                    <button type="button" onClick={startEdit}>Edit project</button>
+                    <button type="button" className="button-danger" onClick={openRemoveModal}>Remove project</button>                        
                 </div>
             )}
+            {removeError && <p role="alert" className="error-text">Error: {removeError}</p>}
 
             <ConfirmationModal
                 isOpen={showRemoveModal} title="Remove Project"
@@ -160,12 +200,14 @@ export function ProjectDetailsPage() {
                 <EditProjectForm project={project} whenSaved={handleSaved} whenCancel={cancelEdit} />
             )}
 
-            <h3>Groups</h3>
-            {isLecturer && (
-                <button type="button" onClick={() => { setMessage(""); setCreatingGroup(true); }}>
-                    Create group
-                </button>
-            )}
+            <div className="section-header">
+                <h3>Groups</h3>
+                {isLecturer && (
+                    <button type="button" onClick={() => { setMessage(""); setCreatingGroup(true); }}>
+                        Create group
+                    </button>
+                )}
+            </div>
 
             <Modal isOpen={creatingGroup} title="Create new group" onClose={() => setCreatingGroup(false)}>
                 <CreateGroupForm projectId={project.id} onCreated={handleCreatedGroups} onCancel={() => setCreatingGroup(false)}/>

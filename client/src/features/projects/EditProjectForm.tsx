@@ -49,7 +49,7 @@ export function EditProjectForm({ project, whenSaved, whenCancel }: {
     }
 
     return (
-        <form onSubmit={handleSubmit} noValidate>
+        <form onSubmit={handleSubmit} noValidate className="form-card">
             <h3>Edit project '{project.name}'</h3>
 
             <div>

@@ -32,12 +32,12 @@ export default function App() {
             <NavBar />
         </div>
 
-        <DemoLogin onChange={refresh} /> 
-        <p style={{ marginTop: "0.5rem" }}>
-  <Link to="/forgot-password">Forgot password?</Link>
-</p>
       </header>
+      <DemoLogin onChange={refresh} /> 
 
+      <p style={{ marginTop: "0.5rem" }}>
+        <Link to="/forgot-password">Forgot password?</Link>
+      </p>
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/projects" element={<ProjectsPage refreshKey={refreshKey} onChanged={refresh} />} />

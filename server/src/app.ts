@@ -9,10 +9,12 @@ import { demoAuthRouter } from "./dev/demoAuth.routes";
 import { errorHandler } from "./middleware/errorHandler";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import helmet from "helmet";
 
 const clientDist = fileURLToPath(new URL("../../client/dist", import.meta.url));
 export const app = express();
 app.use(express.json());
+app.use(helmet());
 
 app.get("/api/system", (req, res) => {
     res.json({ status: "ok" });

@@ -51,6 +51,28 @@ export function GroupMembers({ projectId, group, students, isLecturer }: {
         return () => { ignore = true; };
     }, [projectId, group.id, reload]);
 
+    //status message time out
+    useEffect(() => {
+        if (!message) return;
+
+        const timer = setTimeout(() => {
+            setMessage("");
+        }, 3000);
+
+        return () => clearTimeout(timer);
+    }, [message]);
+
+    // error message time out
+    useEffect(() => {
+        if (!actionError) return;
+
+        const timer = setTimeout(() => {
+            setActionError(null);
+        }, 3000);
+
+        return () => clearTimeout(timer);
+    }, [actionError]);
+
     async function handleAdd(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
         if (adding) return;
@@ -107,7 +129,7 @@ export function GroupMembers({ projectId, group, students, isLecturer }: {
                         <li key={m.id}>
                             {m.studentName}{" "}
                             {isLecturer && (
-                                <button type="button" className="button-secondary"
+                                <button type="button" className="button-remove"
                                     onClick={() => setMemberToRemove(m)}
                                     aria-label={`Remove ${m.studentName} from ${group.name}`}>
                                     Remove
