@@ -11,6 +11,7 @@ import { ResetPasswordPage } from "./features/auth/resetpassword";
 import { ProjectDetailsPage } from "./features/projects/ProjectDetailsPage";
 import { ProjectsPage } from "./features/projects/ProjectsPage";
 import { NavBar } from "./components/NavBar";
+import { HomePage } from "./features/HomePage";
 import "./App.css";
 
 export default function App() {
@@ -84,7 +85,9 @@ export default function App() {
       <DemoLogin onChange={refresh} />
 
       <main className="app-main">
-        <Routes>\<Route path="/login" element={isLoggedIn ? <Navigate to="/" replace /> : <LoginPage onLogin={refresh} />} />
+        <Routes>
+          <Route path="/" element={isLoggedIn ? <HomePage /> : <Navigate to="/login" replace />} />
+          <Route path="/login" element={<LoginPage onLogin={refresh} />} />
           <Route
             path="/projects"
             element={
