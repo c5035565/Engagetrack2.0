@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, Route, Routes, useNavigate } from "react-router";
+import { Link, Navigate, Route, Routes, useNavigate } from "react-router";
 import { getCurrentUser, storeToken, UNAUTHORIZED_EVENT } from "./api/client";
 import { ProtectedRoute } from "./components/protectedroutes";
 import { DevLogin } from "./dev/devLogin";
@@ -11,7 +11,6 @@ import { ResetPasswordPage } from "./features/auth/resetpassword";
 import { ProjectDetailsPage } from "./features/projects/ProjectDetailsPage";
 import { ProjectsPage } from "./features/projects/ProjectsPage";
 import { NavBar } from "./components/NavBar";
-import { HomePage } from "./features/HomePage";
 import "./App.css";
 
 export default function App() {
@@ -85,8 +84,7 @@ export default function App() {
       <DemoLogin onChange={refresh} />
 
       <main className="app-main">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
+        <Routes>\<Route path="/login" element={isLoggedIn ? <Navigate to="/" replace /> : <LoginPage onLogin={refresh} />} />
           <Route
             path="/projects"
             element={
