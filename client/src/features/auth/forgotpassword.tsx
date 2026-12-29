@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { Link } from "react-router";
 import { requestPasswordReset } from "../../api/client";
 
 export function ForgotPasswordPage() {
@@ -31,29 +32,39 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <div style={{ maxWidth: 420, margin: "4rem auto", padding: "1.5rem" }}>
-      <h1>Forgot Password</h1>
-      <p>Enter your account email and we will send you a password reset link.</p>
+    <section className="auth-card">
+      <h2 className="auth-title">Forgot Password</h2>
+      <p className="auth-subtitle">
+        Enter your account email and we will send you a password reset link.
+      </p>
 
-      <form onSubmit={handleSubmit} style={{ display: "grid", gap: "0.75rem" }}>
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="you@shu.ac.uk"
-          required
-          autoComplete="email"
-        />
+      <form onSubmit={handleSubmit} className="auth-form">
+        <div className="auth-field">
+          <label htmlFor="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@shu.ac.uk"
+            required
+            autoComplete="email"
+          />
+        </div>
 
         <button type="submit" disabled={isSubmitting}>
           {isSubmitting ? "Sending..." : "Send reset link"}
         </button>
       </form>
 
-      {message && <p style={{ color: "green", marginTop: "1rem" }}>{message}</p>}
-      {error && <p style={{ color: "crimson", marginTop: "1rem" }}>{error}</p>}
-    </div>
+      {message && <p className="auth-alert auth-alert-success">{message}</p>}
+      {error && <p className="auth-alert auth-alert-error">{error}</p>}
+
+      <p className="auth-footer">
+        <Link to="/" className="auth-back-link">
+          ← Back to home
+        </Link>
+      </p>
+    </section>
   );
 }
