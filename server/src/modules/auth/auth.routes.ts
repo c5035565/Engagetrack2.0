@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { Router } from "express";
+import jwt from "jsonwebtoken";
 import { prisma } from "../../lib/prisma";
 import { AppError } from "../../lib/errors";
 import { sendPasswordResetEmail } from "../../lib/mailer";
@@ -18,6 +19,15 @@ function hashPassword(password: string) {
   const salt = crypto.randomBytes(16).toString("hex");
   const derived = crypto.scryptSync(password, salt, 64).toString("hex");
   return `${salt}:${derived}`;
+}
+
+function verifyPassword(password: string, storedHash: string) {
+  const [salt, keyHex] = storedHash.split(":");
+  if (!salt || !keyHex) return false;
+  const derived = crypto.scryptSync(password, salt, 64);
+  const storedBuf = Buffer.from(keyHex, "hex");
+  if (derived.length !== storedBuf.length) return false;
+  return crypto.timingSafeEqual(derived, storedBuf);
 }
 
 authRouter.post("/forgot-password", async (req, res, next) => {
@@ -111,6 +121,65 @@ authRouter.post("/reset-password", async (req, res, next) => {
     ]);
 
     res.status(200).json({ message: "Password has been reset successfully." });
+  } catch (err) {
+    next(err);
+  }
+});
+
+authRouter.post("/login", async (req, res, next) => {
+  try {
+    const email =
+      typeof req.body?.email === "string"
+        ? req.body.email.trim().toLowerCase()
+        : "";
+    const password =
+      typeof req.body?.password === "string" ? req.body.password : "";
+
+    if (!email || !password) {
+      throw new AppError(
+        400,
+        "VALIDATION_ERROR",
+        "Email and password are required"
+      );
+    }
+
+    const user = await prisma.user.findUnique({ where: { email } });
+
+    if (
+      !user ||
+      !user.passwordHash ||
+      !verifyPassword(password, user.passwordHash)
+    ) {
+      return res.status(401).json({
+        error: {
+          code: "INVALID_CREDENTIALS",
+          message: "Invalid email or password",
+        },
+      });
+    }
+
+    if (!user.isActive) {
+      throw new AppError(
+        403,
+        "ACCOUNT_DEACTIVATED",
+        "Your account has been deactivated. Contact an admin."
+      );
+    }
+
+    const token = jwt.sign(
+      { userId: user.id, role: user.role },
+      process.env.JWT_SECRET as string,
+      { expiresIn: "1h" }
+    );
+
+    res.status(200).json({
+      token,
+      user: {
+        id: user.id,
+        email: user.email,
+        role: user.role,
+      },
+    });
   } catch (err) {
     next(err);
   }
