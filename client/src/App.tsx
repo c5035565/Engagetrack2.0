@@ -1,16 +1,10 @@
-<<<<<<< HEAD
 import { useEffect, useState } from "react";
-import { Link, Navigate, Route, Routes, useNavigate } from "react-router";
-import { storeToken, UNAUTHORIZED_EVENT } from "./api/client";
+import { Link, Route, Routes, useNavigate } from "react-router";
+import { getCurrentUser, storeToken, UNAUTHORIZED_EVENT } from "./api/client";
 import { ProtectedRoute } from "./components/protectedroutes";
 import { DevLogin } from "./dev/devLogin";
 import { AdminUsersPage } from "./features/admin/adminuserpage";
-=======
-import { useEffect, useState } from "react"; 
-import { Link, Route, Routes, useNavigate } from "react-router";
-import { UNAUTHORIZED_EVENT } from "./api/client";
 import { DemoLogin } from "./demo/DemoLogin";
->>>>>>> origin/main
 import { ForgotPasswordPage } from "./features/auth/forgotpassword";
 import { LoginPage } from "./features/auth/loginpage";
 import { ResetPasswordPage } from "./features/auth/resetpassword";
@@ -25,6 +19,7 @@ export default function App() {
   const [currentRole, setCurrentRole] = useState<string | null>(null);
   const [greeting, setGreeting] = useState<string | null>(null);
   const navigate = useNavigate();
+  const isLoggedIn = getCurrentUser() !== null;
 
   const refresh = (role?: string | null) => {
     if (role !== undefined) {
@@ -58,65 +53,40 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="app-header">
-<<<<<<< HEAD
-        <div className="app-header-top">
-          <Link to="/" className="app-brand">
-            <h1>EngageTrack2.0</h1>
-          </Link>
-
-          <nav className="app-nav">
-            <Link to="/projects" className="app-nav-link">
-              Projects
-            </Link>
-            {currentRole === "Admin" && (
-              <Link to="/admin/users" className="app-nav-link">
-                Users
-              </Link>
-            )}
-            {currentRole ? (
-              <>
-                <span className="app-nav-role">{currentRole}</span>
-                <button
-                  type="button"
-                  className="app-nav-link app-nav-logout"
-                  onClick={handleLogout}
-                >
-                  Log out
-                </button>
-              </>
-            ) : (
-              <>
-                <Link to="/forgot-password" className="app-nav-link">
-                  Forgot password?
-                </Link>
-                <Link to="/login" className="app-nav-link">
-                  Log in
-                </Link>
-              </>
-            )}
-          </nav>
+        <div className="header-top">
+          <h1 className="app-title"><Link to="/">EngageTrack</Link></h1>
+          {isLoggedIn && <NavBar />}
         </div>
+
+        {/* teammate's account links: admin, role, log out / log in */}
+        <nav className="app-nav" aria-label="Account">
+          {currentRole === "Admin" && (
+            <Link to="/admin/users" className="app-nav-link">Users</Link>
+          )}
+          {currentRole ? (
+            <>
+              <span className="app-nav-role">{currentRole}</span>
+              <button type="button" className="app-nav-link app-nav-logout" onClick={handleLogout}>
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="app-nav-link">Log in</Link>
+            </>
+          )}
+        </nav>
 
         {import.meta.env.VITE_ENABLE_DEV_AUTH === "true" && (
           <DevLogin onChange={refresh} />
         )}
       </header>
 
+      <DemoLogin onChange={refresh} />
+
       <main className="app-main">
         <Routes>
-          <Route
-            path="/"
-            element={
-              <section>
-                <h2>Welcome to EngageTrack2.0</h2>
-                <p>
-                  {currentRole
-                    ? `You're logged in as ${currentRole}. Use the navigation bar to get started.`
-                    : "Log in using the navigation bar to get started."}
-                </p>
-              </section>
-            }
-          />
+          <Route path="/" element={<HomePage />} />
           <Route
             path="/projects"
             element={
@@ -144,7 +114,14 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/login" element={<LoginPage onLogin={refresh} />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+
+          {/* no matches URL */}
+          <Route path="*" element={
+            <section>
+              <h2>Page not found</h2>
+              <p><Link to="/">Go to the home page</Link></p>
+            </section>
+          }/>
         </Routes>
       </main>
 
@@ -160,35 +137,5 @@ export default function App() {
         </div>
       )}
     </div>
-=======
-        <div className="header-top">
-            <h1 className="app-title"><Link to="/">EngageTrack</Link></h1>
-            <NavBar />
-        </div>
-
-        <DemoLogin onChange={refresh} /> 
-        <p style={{ marginTop: "0.5rem" }}>
-  <Link to="/forgot-password">Forgot password?</Link>
-</p>
-      </header>
-
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/projects" element={<ProjectsPage refreshKey={refreshKey} onChanged={refresh} />} />
-        <Route path="/projects/:id" element={<ProjectDetailsPage key={refreshKey} />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
-
-
-        {/* no matches URL */}
-        <Route path="*" element={
-          <section>
-            <h2>Page not found</h2>
-            <p><Link to="/">Go to the home page</Link></p>
-          </section>
-        }/>
-      </Routes>
-    </main>
->>>>>>> origin/main
   );
 }

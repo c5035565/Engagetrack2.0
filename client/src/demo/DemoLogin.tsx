@@ -3,7 +3,7 @@ import { useNavigate } from "react-router";
 import { listDemoUsers, demoLogin, type DemoUser } from "../api/demo";
 import { getCurrentUser, storeToken } from "../api/client";
 
-export function DemoLogin({ onChange }: { onChange: () => void }) {
+export function DemoLogin({ onChange }: { onChange: (role?: string | null) => void; }) {
     const [users, setUsers] = useState<DemoUser[] | null>(null);
     const [selectedId, setSelectedId] = useState("");
     const [error, setError] = useState("");
@@ -32,10 +32,10 @@ export function DemoLogin({ onChange }: { onChange: () => void }) {
         setError("");
 
         try {
-            const { token } = await demoLogin(Number(selectedId));
+            const { token, user } = await demoLogin(Number(selectedId));
             storeToken.set(token);
             setSelectedId("");
-            onChange();
+            onChange(user.role);
             navigate("/");
         } catch {
             setError("Demo login failed. Please try again.");
@@ -46,7 +46,7 @@ export function DemoLogin({ onChange }: { onChange: () => void }) {
 
     function handleLogout() {
         storeToken.clear();
-        onChange();
+        onChange(null);
         navigate("/");
     }
 
