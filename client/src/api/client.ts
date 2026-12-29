@@ -56,21 +56,23 @@ export async function fetchApi<T>(path: string, options: RequestInit = {}): Prom
     const error = body?.error;
 
     if (res.status === 401 && !path.startsWith("/api/auth/login")) {
-      storeToken.clear();
-      localStorage.removeItem("engagetrack.user");
-      window.dispatchEvent(
-        new CustomEvent(UNAUTHORIZED_EVENT, {
-          detail: {
-            code: error?.code ?? "UNAUTHENTICATED",
-            message:
-              error?.code === "SESSION_EXPIRED"
-                ? "Your session has expired due to 30 minutes of inactivity. Please log in again."
-                : "Please log in to continue.",
-          },
-        })
-      );
+      if (token && storeToken.get() === token) {
+        storeToken.clear();
+        localStorage.removeItem("engagetrack.user");
+        window.dispatchEvent(
+          new CustomEvent(UNAUTHORIZED_EVENT, {
+            detail: {
+              code: error?.code ?? "UNAUTHENTICATED",
+              message:
+                error?.code === "SESSION_EXPIRED"
+                  ? "Your session has expired due to 30 minutes of inactivity. Please log in again."
+                  : "Please log in to continue.",
+            },
+          })
+        );
+      }
     }
-
+    
     throw new ApiError(
       res.status,
       error?.code ?? "UNKNOWN",

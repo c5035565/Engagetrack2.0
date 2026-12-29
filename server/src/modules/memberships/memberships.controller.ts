@@ -6,7 +6,7 @@ import { membershipService } from "./memberships.service";
 export const membershipController = {
     async list(req: Request, res: Response) {
         const { projectId, groupId } = groupParamsSchema.parse(req.params);
-        res.json(await membershipService.listMembers(projectId, groupId));
+        res.json(await membershipService.listMembers(projectId, groupId, req.user!));
     },
 
     async add(req: Request, res: Response) {

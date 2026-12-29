@@ -7,7 +7,7 @@ export const projectsRouter = Router();
 
 projectsRouter.use(authenticate);
 projectsRouter.post("/", requireRole("Lecturer", "Admin"), projectController.create);
-projectsRouter.get("/", requireRole("Lecturer", "Admin"), projectController.list);
+projectsRouter.get("/", requireRole("Lecturer", "Admin", "Student"), projectController.list);
 projectsRouter.put("/:id", requireRole("Lecturer", "Admin"), projectController.update);
-projectsRouter.get("/:id", requireRole("Lecturer", "Admin"), projectController.getProjectById);
+projectsRouter.get("/:id", requireRole("Lecturer", "Admin", "Student"), projectController.getProjectById);
 projectsRouter.delete("/:id", requireRole("Lecturer", "Admin"), projectController.remove);

@@ -16,14 +16,26 @@ export const projectRepository = {
         return prisma.project.create({ data });
     },
     
-    findActiveProjects(search: string | undefined, period: Period) {
+    findActiveProjects(search: string | undefined, period: Period, studentId?: number) {
         const where: Prisma.ProjectWhereInput = { status: "Active" };
 
         if (search) where.name = { contains: search };
         if (period === "current") where.deadline = { gte: todayUtc() }; // deadline today or later
         if (period === "past") where.deadline = { lt: todayUtc() };    // deadline before today
 
+        if (studentId !== undefined) {
+            where.groups = {
+                some: { status: "Active", memberships: { some: { studentId, status: "Active" } } },
+            };
+        }
         return prisma.project.findMany({ where, orderBy: { name: "asc" } });
+    },
+
+    async isStudentInProject(projectId: number, studentId: number) {
+        const count = await prisma.groupMembership.count({
+            where: { studentId, status: "Active", group: { projectId, status: "Active" } },
+        });
+        return count > 0;
     },
 
     findById(id: number) {

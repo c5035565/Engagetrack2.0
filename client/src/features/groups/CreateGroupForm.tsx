@@ -52,7 +52,7 @@ export function CreateGroupForm({ projectId, onCreated, onCancel }: {
             </div>
 
             <button type="submit" disabled={submitting}>{submitting ? "Creating..." : "Create group"}</button>
-            <button type="button" onClick={onCancel} disabled={submitting}>Cancel</button>
+            <button type="button" className="button-secondary" onClick={onCancel} disabled={submitting}>Cancel</button>
 
             {formError && <p role="alert" className="error-text">Error: {formError}</p>}
         </form>

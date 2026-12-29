@@ -46,9 +46,4 @@ describe("GET /api/projects/:id", () => {
         const res = await request(app).get(`/api/projects/${projectId}`);
         expect(res.status).toBe(401);
     });
-
-    it("rejects a student (403)", async () => {
-        const res = await request(app).get(`/api/projects/${projectId}`).set("Authorization", auth(student));
-        expect(res.status).toBe(403);
-    });
 });

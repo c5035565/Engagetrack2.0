@@ -48,9 +48,9 @@ export function authenticate(req: Request, res: Response, next: NextFunction) {
 }
 
 export function requireRole(...roles: Role[]) {
-  return (req: Request, res: Response, next: NextFunction) => {
-    if (!req.user) throw new AppError(401, "UNAUTHENTICATED", "Login required");
-    if (!roles.includes(req.user.role)) throw new AppError(403, "FORBIDDEN", "Not allowed");
-    next();
-  };
+    return (req: Request, res: Response, next: NextFunction) => {
+        if (!req.user) throw new AppError(401, "UNAUTHENTICATED", "Login required");
+        if (!roles.includes(req.user.role)) throw new AppError(403, "FORBIDDEN", "Not allowed");
+        next();
+    };
 }
