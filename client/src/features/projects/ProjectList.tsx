@@ -35,9 +35,14 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
         loadList();
     }, [query, period, refreshKey]);
 
+    useEffect(() => {
+        if (searchInput.trim() === "") {
+            setQuery("");
+        }
+    }, [searchInput]);
+
     function handleSearch(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
-        if (searchInput.trim() === query) return;
         setQuery(searchInput.trim());
     }
 
@@ -50,14 +55,16 @@ export function ProjectList({ refreshKey }: { refreshKey: number }) {
             <h2 id="project-list" ref={headingRef} tabIndex={-1}>
                 {isLecturer ? "Projects" : "My projects"}
             </h2>
+
+            <p>Click a row from the following project list to view its details.</p>
             
             <form role="search" onSubmit={handleSearch}>
                 <label htmlFor="search">Search projects by name</label>
                 <input id="search" type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} />
                 <button type="submit">Search</button>
 
-                <label htmlFor="project-period">Show</label>
-                <select id="project-period" value={period} onChange={(e) => setPeriod(e.target.value as Period)}>
+                <label htmlFor="project-time">Show</label>
+                <select id="project-time" value={period} onChange={(e) => setPeriod(e.target.value as Period)}>
                     <option value="current">Current projects</option>
                     <option value="past">Past projects</option>
                     <option value="all">All projects</option>

@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, Route, Routes, useNavigate } from "react-router";
-import { storeToken, UNAUTHORIZED_EVENT } from "./api/client";
+import { getCurrentUser, storeToken, UNAUTHORIZED_EVENT } from "./api/client";
 import { ProtectedRoute } from "./components/protectedroutes";
 import { DevLogin } from "./dev/devLogin";
 import { AdminUsersPage } from "./features/admin/adminuserpage";
+import { DemoLogin } from "./demo/DemoLogin";
 import { ForgotPasswordPage } from "./features/auth/forgotpassword";
 import { LoginPage } from "./features/auth/loginpage";
 import { ResetPasswordPage } from "./features/auth/resetpassword";
 import { ProjectDetailsPage } from "./features/projects/ProjectDetailsPage";
 import { ProjectsPage } from "./features/projects/ProjectsPage";
-import { ProfilePage } from "./features/profile/ProfilePage";
+import { ProfilePage } from "./features/profile/ProfilePage"; 
+import { HomePage } from "./features/HomePage";
 import "./App.css";
 
 export default function App() {
@@ -17,6 +19,7 @@ export default function App() {
   const [currentRole, setCurrentRole] = useState<string | null>(null);
   const [greeting, setGreeting] = useState<string | null>(null);
   const navigate = useNavigate();
+  const isLoggedIn = getCurrentUser() !== null;
 
   const refresh = (role?: string | null) => {
     if (role !== undefined) {
@@ -96,21 +99,12 @@ export default function App() {
         )}
       </header>
 
+      <DemoLogin onChange={refresh} />
+
       <main className="app-main">
         <Routes>
-          <Route
-            path="/"
-            element={
-              <section>
-                <h2>Welcome to EngageTrack2.0</h2>
-                <p>
-                  {currentRole
-                    ? `You're logged in as ${currentRole}. Use the navigation bar to get started.`
-                    : "Log in using the navigation bar to get started."}
-                </p>
-              </section>
-            }
-          />
+        <Route path="/" element={<Navigate to={isLoggedIn ? "/projects" : "/login"} replace />} />
+          <Route path="/login" element={<LoginPage onLogin={refresh} />} />
           <Route
             path="/projects"
             element={
@@ -145,8 +139,14 @@ export default function App() {
           />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
-          <Route path="/login" element={<LoginPage onLogin={refresh} />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+
+          {/* no matches URL */}
+          <Route path="*" element={
+            <section>
+              <h2>Page not found</h2>
+              <p><Link to="/">Go to the home page</Link></p>
+            </section>
+          }/>
         </Routes>
       </main>
 

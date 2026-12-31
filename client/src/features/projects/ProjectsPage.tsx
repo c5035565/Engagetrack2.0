@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { Project } from "../../api/projects";
 import { getCurrentUser } from "../../api/client";
 import { ProjectList } from "./ProjectList";
@@ -24,16 +24,31 @@ export function ProjectsPage({ refreshKey, onChanged }: {
         onChanged();
     }
 
+    //status message time out
+    useEffect(() => {
+        if (!message) return;
+    
+        const timer = setTimeout(() => {
+            setMessage("");
+        }, 3000);
+    
+        return () => clearTimeout(timer);
+    }, [message]);
+
     return (
         <>
             <ProjectList refreshKey={refreshKey} />
 
-            <p role="status" className="status-text">{message}</p>
+            <div className="project-create-btn">
+                <p role="status" className="status-text">{message}</p>
+            </div>
 
             {isLecturer && (
-                <button type="button" onClick={() => { setMessage(""); setShowCreateForm(true); }}>
-                    Create project
-                </button>
+                <div className="project-create-btn">
+                    <button type="button" onClick={() => { setMessage(""); setShowCreateForm(true); }}>
+                        Create New Project
+                    </button>
+                </div>
             )}
 
             <Modal isOpen={showCreateForm} title="Create new project" onClose={() => setShowCreateForm(false)}>

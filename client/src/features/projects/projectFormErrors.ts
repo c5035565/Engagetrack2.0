@@ -10,7 +10,7 @@ export function describeError(err: unknown): { fieldErrors: FieldErrors; formErr
         case "VALIDATION_FAILED":
             return {
                 fieldErrors: Object.fromEntries(err.details.map((d) => [d.field, d.message])),
-                formError: "Please fix the errors below.",
+                formError: "",
             };
         case "DUPLICATE_PROJECT":
             return { fieldErrors: { name: "A project with this name already exists. Choose a different name." }, formError: null };

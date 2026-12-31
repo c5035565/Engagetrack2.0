@@ -4,11 +4,13 @@ import { ApiError } from "../../api/client";
 import ConfirmationModal from "../../components/ConfirmationModal";
 import { listStudents, type Student } from "../../api/students";
 import { GroupMembers } from "./GroupMembers";
+import { ActionMenu } from "../../components/ActionMenu";
 
 function groupListError(err: unknown): string {
     if (err instanceof ApiError && err.code === "UNAUTHENTICATED") return "Please log in first to see the groups.";
     if (err instanceof ApiError && err.code === "FORBIDDEN") return "Only lecturers can view groups.";
     if (err instanceof ApiError && err.code === "GROUP_HAS_MEMBERS") return "This group still has members. Remove them first.";
+    if (err instanceof ApiError && err.code === "NOT_FOUND") return "This project no longer exists.";
     return "Error loading groups. Please try again.";
 }
 
@@ -50,6 +52,7 @@ export function GroupList({ projectId, refreshKey, isLecturer, onRemoved }: {
                 const result = await listStudents();
                 if (!ignore) setStudents(result);
             } catch {
+
             }
         }
         loadStudents();
@@ -83,6 +86,17 @@ export function GroupList({ projectId, refreshKey, isLecturer, onRemoved }: {
         }
     }
 
+    // error message time out
+    useEffect(() => {
+        if (!removeError) return;
+
+        const timer = setTimeout(() => {
+            setRemoveError(null);
+        }, 8000);
+
+        return () => clearTimeout(timer);
+    }, [removeError]);
+
     if (loading) return <p>Loading groups...</p>;
     if (error) return <p role="alert" className="error-text">Error: {error}</p>;
     if (groups.length === 0) return <p>No groups yet.</p>;
@@ -94,14 +108,25 @@ export function GroupList({ projectId, refreshKey, isLecturer, onRemoved }: {
             <ul className="group-list" aria-label="Groups in this project">
                 {groups.map((g) => (
                     <li key={g.id} className="each-group">
-                        <h4>
-                            {g.name}{" "}
+                        <div className="group-header">
+                            <h4>{g.name}</h4>
                             {isLecturer && (
-                                <button type="button" className="button-danger" onClick={() => openRemoveModal(g)} aria-label={`Remove group ${g.name}`}>
-                                    Remove group
-                                </button>
+                                <>
+                                    <button type="button"
+                                        className="button-danger actions-inline"
+                                        onClick={() => openRemoveModal(g)}
+                                        aria-label={`Remove group ${g.name}`}
+                                    >
+                                        Remove group
+                                    </button>
+                                    <ActionMenu
+                                        className="actions-ph"
+                                        label={`Actions for group ${g.name}`}
+                                        items={[{ label: "Remove group", onClick: () => openRemoveModal(g), danger: true }]}
+                                    />
+                                </>
                             )}
-                        </h4>
+                        </div>
                         <GroupMembers projectId={projectId} group={g} students={students} isLecturer={isLecturer} />
                     </li>
                 ))}
