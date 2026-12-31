@@ -1,11 +1,29 @@
 import crypto from "node:crypto";
 import { Router } from "express";
+import rateLimit from "express-rate-limit";
 import jwt from "jsonwebtoken";
 import { prisma } from "../../lib/prisma";
 import { AppError } from "../../lib/errors";
-import { sendPasswordResetEmail } from "../../lib/mailer";
+import { sendPasswordResetEmail } from "../../lib/mailer"; 
+
 
 export const authRouter = Router();
+
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 5, // 5 failed attempts per window
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (_req, res) => {
+    res.status(429).json({
+      error: {
+        code: "TOO_MANY_REQUESTS",
+        message: "Too many failed login attempts. Please try again in 15 minutes.",
+      },
+    });
+  },
+});
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 60 minutes
 const GENERIC_RESET_MESSAGE =
@@ -126,7 +144,7 @@ authRouter.post("/reset-password", async (req, res, next) => {
   }
 });
 
-authRouter.post("/login", async (req, res, next) => {
+authRouter.post("/login", loginLimiter, async (req, res, next) => {
   try {
     const email =
       typeof req.body?.email === "string"

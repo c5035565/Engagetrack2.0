@@ -1,4 +1,5 @@
-import express from "express"; 
+import express from "express";  
+import { profileRouter } from "./modules/profile/profileroutes";
 import { adminRouter } from "./modules/admin/admin.routes";
 import { prisma } from "./lib/prisma";
 import { projectsRouter } from "./modules/projects/projects.routes";
@@ -24,7 +25,8 @@ app.get("/api/system", (req, res) => {
 app.get("/api/system/db", async (req, res) => {
     await prisma.$queryRaw`SELECT 1`;
     res.json({ database: "ok" });
-}); 
+});  
+app.use("/api/profile", profileRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/projects", projectsRouter);

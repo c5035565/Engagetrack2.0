@@ -19,6 +19,9 @@ export function AdminUsersPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingName, setEditingName] = useState("");
+
   async function loadUsers() {
     setLoading(true);
     setError(null);
@@ -46,7 +49,7 @@ export function AdminUsersPage() {
         body: JSON.stringify({ fullName, email, role }),
       });
       setMessage(
-        `Created ${role} account for ${email}. They can now set a password via Forgot Password.`
+        `Created ${role} account for ${email}. A setup email link has been dispatched.`
       );
       setFullName("");
       setEmail("");
@@ -83,12 +86,63 @@ export function AdminUsersPage() {
     }
   }
 
+  function startEdit(user: AdminUser) {
+    setError(null);
+    setEditingId(user.id);
+    setEditingName(user.fullName);
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setEditingName("");
+  }
+
+  async function handleSaveName(userId: number) {
+    const trimmed = editingName.trim();
+    if (trimmed.length < 2) {
+      setError("Full name must be at least 2 characters.");
+      return;
+    }
+
+    setError(null);
+    try {
+      await fetchApi<AdminUser>(`/api/admin/users/${userId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ fullName: trimmed }),
+      });
+      setEditingId(null);
+      setEditingName("");
+      await loadUsers();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to rename user.");
+    }
+  }
+
+  async function handleDelete(user: AdminUser) {
+    const confirmed = window.confirm(
+      `Permanently delete ${user.fullName} (${user.email})? This cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    setError(null);
+    setMessage(null);
+    try {
+      await fetchApi<void>(`/api/admin/users/${user.id}`, {
+        method: "DELETE",
+      });
+      setMessage(`Deleted ${user.fullName} (${user.email}).`);
+      await loadUsers();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete user.");
+    }
+  }
+
   return (
     <section className="admin-users-page">
       <div className="auth-card">
         <h2 className="auth-title">Create User Account</h2>
         <p className="auth-subtitle">
-          New users receive no default password and set theirs via the Forgot Password flow.
+          New users receive no default password and set theirs via the setup email link.
         </p>
 
         <form className="auth-form" onSubmit={handleCreate}>
@@ -154,7 +208,25 @@ export function AdminUsersPage() {
             <tbody>
               {users.map((u) => (
                 <tr key={u.id}>
-                  <td>{u.fullName}</td>
+                  <td>
+                    {editingId === u.id ? (
+                      <div style={{ display: "flex", gap: "0.4rem", alignItems: "center" }}>
+                        <input
+                          type="text"
+                          value={editingName}
+                          onChange={(e) => setEditingName(e.target.value)}
+                        />
+                        <button type="button" onClick={() => void handleSaveName(u.id)}>
+                          Save
+                        </button>
+                        <button type="button" onClick={cancelEdit}>
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      u.fullName
+                    )}
+                  </td>
                   <td>{u.email}</td>
                   <td>
                     <select
@@ -169,9 +241,17 @@ export function AdminUsersPage() {
                     </select>
                   </td>
                   <td>{u.isActive ? "Active" : "Deactivated"}</td>
-                  <td>
+                  <td style={{ display: "flex", gap: "0.4rem" }}>
+                    {editingId !== u.id && (
+                      <button type="button" onClick={() => startEdit(u)}>
+                        Edit
+                      </button>
+                    )}
                     <button type="button" onClick={() => void handleToggleActive(u)}>
                       {u.isActive ? "Deactivate" : "Reactivate"}
+                    </button>
+                    <button type="button" onClick={() => void handleDelete(u)}>
+                      Delete
                     </button>
                   </td>
                 </tr>

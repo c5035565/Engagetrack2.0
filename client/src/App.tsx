@@ -10,7 +10,7 @@ import { LoginPage } from "./features/auth/loginpage";
 import { ResetPasswordPage } from "./features/auth/resetpassword";
 import { ProjectDetailsPage } from "./features/projects/ProjectDetailsPage";
 import { ProjectsPage } from "./features/projects/ProjectsPage";
-import { NavBar } from "./components/NavBar";
+import { ProfilePage } from "./features/profile/ProfilePage"; 
 import { HomePage } from "./features/HomePage";
 import "./App.css";
 
@@ -53,29 +53,46 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <div className="header-top">
-          <h1 className="app-title"><Link to="/">EngageTrack</Link></h1>
-          {isLoggedIn && <NavBar />}
-        </div>
+        <div className="app-header-top">
+          <Link to="/" className="app-brand">
+            <h1>EngageTrack2.0</h1>
+          </Link>
 
-        {/* teammate's account links: admin, role, log out / log in */}
-        <nav className="app-nav" aria-label="Account">
-          {currentRole === "Admin" && (
-            <Link to="/admin/users" className="app-nav-link">Users</Link>
-          )}
-          {currentRole ? (
-            <>
-              <span className="app-nav-role">{currentRole}</span>
-              <button type="button" className="app-nav-link app-nav-logout" onClick={handleLogout}>
-                Log out
-              </button>
-            </>
-          ) : (
-            <>
-              <Link to="/login" className="app-nav-link">Log in</Link>
-            </>
-          )}
-        </nav>
+          <nav className="app-nav">
+            <Link to="/projects" className="app-nav-link">
+              Projects
+            </Link>
+            {currentRole === "Admin" && (
+              <Link to="/admin/users" className="app-nav-link">
+                Users
+              </Link>
+            )}
+            {currentRole ? (
+              <>
+                <Link to="/profile" className="app-nav-link">
+                  Profile
+                </Link>
+                <span className="app-nav-role">{currentRole}</span>
+                <button
+                  type="button"
+                  className="app-nav-link app-nav-logout"
+                  onClick={handleLogout}
+                >
+                  Log out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/forgot-password" className="app-nav-link">
+                  Forgot password?
+                </Link>
+                <Link to="/login" className="app-nav-link">
+                  Log in
+                </Link>
+              </>
+            )}
+          </nav>
+        </div>
 
         {import.meta.env.VITE_ENABLE_DEV_AUTH === "true" && (
           <DevLogin onChange={refresh} />
@@ -86,7 +103,7 @@ export default function App() {
 
       <main className="app-main">
         <Routes>
-          <Route path="/" element={isLoggedIn ? <HomePage /> : <Navigate to="/login" replace />} />
+        <Route path="/" element={<Navigate to={isLoggedIn ? "/projects" : "/login"} replace />} />
           <Route path="/login" element={<LoginPage onLogin={refresh} />} />
           <Route
             path="/projects"
@@ -105,6 +122,14 @@ export default function App() {
             }
           />
           <Route
+            path="/profile"
+            element={
+              <ProtectedRoute currentRole={currentRole}>
+                <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/admin/users"
             element={
               <ProtectedRoute currentRole={currentRole} allowedRoles={["Admin"]}>
@@ -114,7 +139,6 @@ export default function App() {
           />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
-          <Route path="/login" element={<LoginPage onLogin={refresh} />} />
 
           {/* no matches URL */}
           <Route path="*" element={

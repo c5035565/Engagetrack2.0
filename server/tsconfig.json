@@ -10,5 +10,5 @@
     "resolveJsonModule": true,
     "types": ["node"]
   },
-  "include": ["src", "tests", "prisma", "*.config.ts", "load-tests"]
+  "include": ["src", "tests", "prisma", "*.config.ts", "load-tests", "../client/src/features/profile/profileroutes.tsx"]
 }
