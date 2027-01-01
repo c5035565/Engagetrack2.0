@@ -11,7 +11,6 @@ import { ResetPasswordPage } from "./features/auth/resetpassword";
 import { ProjectDetailsPage } from "./features/projects/ProjectDetailsPage";
 import { ProjectsPage } from "./features/projects/ProjectsPage";
 import { ProfilePage } from "./features/profile/ProfilePage"; 
-import { HomePage } from "./features/HomePage";
 import "./App.css";
 
 export default function App() {
