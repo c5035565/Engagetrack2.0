@@ -17,7 +17,8 @@ const demoUsers = [
     { email: "james.carter@example.test", fullName: "James Carter", role: "Student" as const },
     { email: "alice.taylor@example.test", fullName: "Alice Taylor", role: "Student" as const },
     { email: "leo.wilson@example.test", fullName: "Leo Wilson", role: "Student" as const },
-    { email: "hannah.jones@example.test", fullName: "Hannah Jones", role: "Student" as const },
+    { email: "hannah.jones@example.test", fullName: "Hannah Jones", role: "Student" as const }, 
+    { email: "admin@example.test", fullName: "Demo Admin", role: "Admin" as const },
 ];
 
 async function main() {
