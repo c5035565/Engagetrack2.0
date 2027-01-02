@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { Router } from "express";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import jwt from "jsonwebtoken";
 import { prisma } from "../../lib/prisma";
 import { AppError } from "../../lib/errors";

@@ -10,13 +10,17 @@ import { LoginPage } from "./features/auth/loginpage";
 import { ResetPasswordPage } from "./features/auth/resetpassword";
 import { ProjectDetailsPage } from "./features/projects/ProjectDetailsPage";
 import { ProjectsPage } from "./features/projects/ProjectsPage";
-import { ProfilePage } from "./features/profile/ProfilePage"; 
+import { HomePage } from "./features/HomePage";
+import { ProfilePage } from "./features/profile/ProfilePage";
 import "./App.css";
 
 export default function App() {
   const [refreshKey, setRefreshKey] = useState(0);
-  const [currentRole, setCurrentRole] = useState<string | null>(null);
+  const [currentRole, setCurrentRole] = useState<string | null>(getCurrentUser()?.role ?? null);
   const [greeting, setGreeting] = useState<string | null>(null);
+
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
   const navigate = useNavigate();
   const isLoggedIn = getCurrentUser() !== null;
 
@@ -28,7 +32,12 @@ export default function App() {
     setRefreshKey((k) => k + 1);
   };
 
+  function closeMenu() {
+    setIsMenuOpen(false);
+  }
+
   const handleLogout = () => {
+    closeMenu();
     storeToken.clear();
     refresh(null);
     navigate("/login", { replace: true });
@@ -53,43 +62,47 @@ export default function App() {
     <div className="app-shell">
       <header className="app-header">
         <div className="app-header-top">
-          <Link to="/" className="app-brand">
+          <Link to="/" className="app-brand" onClick={closeMenu}>
             <h1>EngageTrack2.0</h1>
           </Link>
 
-          <nav className="app-nav">
-            <Link to="/projects" className="app-nav-link">
-              Projects
-            </Link>
-            {currentRole === "Admin" && (
-              <Link to="/admin/users" className="app-nav-link">
-                Users
-              </Link>
-            )}
-            {currentRole ? (
-              <>
-                <Link to="/profile" className="app-nav-link">
-                  Profile
-                </Link>
-                <span className="app-nav-role">{currentRole}</span>
-                <button
-                  type="button"
-                  className="app-nav-link app-nav-logout"
-                  onClick={handleLogout}
-                >
-                  Log out
-                </button>
-              </>
-            ) : (
-              <>
-                <Link to="/forgot-password" className="app-nav-link">
-                  Forgot password?
-                </Link>
-                <Link to="/login" className="app-nav-link">
-                  Log in
-                </Link>
-              </>
-            )}
+          {/* menu button for smaller screens */}
+          <button type="button" className="hamburgerMenu"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+            aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={isMenuOpen}
+            aria-controls="app-nav"
+          >
+            {isMenuOpen ? "✕" : "☰"}
+          </button>
+
+          <nav id="app-nav" className={`app-nav ${isMenuOpen ? "app-nav-open" : ""}`} aria-label="Main">
+            {/* left side: pages */}
+            <div className="app-nav-left">
+              {currentRole && <Link to="/" className="app-nav-link" onClick={closeMenu}>Home</Link>}
+              <Link to="/projects" className="app-nav-link" onClick={closeMenu}>Projects</Link>
+              {currentRole === "Admin" && (
+                <Link to="/admin/users" className="app-nav-link" onClick={closeMenu}>Users</Link>
+              )}
+              {currentRole && <Link to="/profile" className="app-nav-link" onClick={closeMenu}>Profile</Link>}
+            </div>
+
+            {/* right side: account */}
+            <div className="app-nav-right">
+              {currentRole ? (
+                <>
+                  <span className="app-nav-role">{currentRole}</span>
+                  <button type="button" className="app-nav-link app-nav-logout" onClick={handleLogout}>
+                    Log out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link to="/forgot-password" className="app-nav-link" onClick={closeMenu}>Forgot password?</Link>
+                  <Link to="/login" className="app-nav-link" onClick={closeMenu}>Log in</Link>
+                </>
+              )}
+            </div>
           </nav>
         </div>
 
@@ -102,50 +115,50 @@ export default function App() {
 
       <main className="app-main">
         <Routes>
-        <Route path="/" element={<Navigate to={isLoggedIn ? "/projects" : "/login"} replace />} />
-          <Route path="/login" element={<LoginPage onLogin={refresh} />} />
-          <Route
-            path="/projects"
-            element={
-              <ProtectedRoute currentRole={currentRole}>
-                <ProjectsPage refreshKey={refreshKey} onChanged={() => refresh()} />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/projects/:id"
-            element={
-              <ProtectedRoute currentRole={currentRole}>
-                <ProjectDetailsPage key={refreshKey} />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/profile"
-            element={
-              <ProtectedRoute currentRole={currentRole}>
-                <ProfilePage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/users"
-            element={
-              <ProtectedRoute currentRole={currentRole} allowedRoles={["Admin"]}>
-                <AdminUsersPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="/reset-password" element={<ResetPasswordPage />} />
+            <Route path="/" element={isLoggedIn ? <HomePage /> : <Navigate to="/login" replace />} /> 
+            <Route path="/login" element={<LoginPage onLogin={refresh} />} />
+            <Route
+              path="/projects"
+              element={
+                <ProtectedRoute currentRole={currentRole}>
+                  <ProjectsPage refreshKey={refreshKey} onChanged={() => refresh()} />
+                </ProtectedRoute>
+              }
+            />  
+            <Route
+              path="/projects/:id"
+              element={
+                <ProtectedRoute currentRole={currentRole}>
+                  <ProjectDetailsPage key={refreshKey} />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute currentRole={currentRole}>
+                  <ProfilePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/users"
+              element={
+                <ProtectedRoute currentRole={currentRole} allowedRoles={["Admin"]}>
+                  <AdminUsersPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-          {/* no matches URL */}
-          <Route path="*" element={
-            <section>
-              <h2>Page not found</h2>
-              <p><Link to="/">Go to the home page</Link></p>
-            </section>
-          }/>
+            {/* no matches URL */}
+            <Route path="*" element={
+              <section>
+                <h2>Page not found</h2>
+                <p><Link to="/">Go to the home page</Link></p>
+              </section>
+            }/>
         </Routes>
       </main>
 

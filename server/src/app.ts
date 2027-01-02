@@ -11,10 +11,23 @@ import { authRouter } from "./modules/auth/auth.routes";
 import { errorHandler } from "./middleware/errorHandler";
 import helmet from "helmet";
 
+import { fileURLToPath } from "node:url";
+const clientDist = fileURLToPath(new URL("../../client/dist", import.meta.url));
+
 export const app = express();
 app.set("trust proxy", 1);
 app.use(express.json());
-app.use(helmet());
+
+app.use(
+    helmet({
+        contentSecurityPolicy: {
+            directives: {
+                "style-src": ["'self'"],          
+                "font-src": ["'self'", "data:"],  
+            },
+        },
+    })
+);
 
 app.get("/api/system", (req, res) => {
     res.json({ status: "ok" });
@@ -38,6 +51,12 @@ app.use("/api/students", studentsRouter);
 
 app.use("/api", (req, res) => {
     res.status(404).json({ error: { code: "NOT_FOUND", message: "Not found" } });
+});
+
+app.use(express.static(clientDist));
+app.use((req, res, next) => {
+    if (req.method !== "GET") return next();
+    res.sendFile("index.html", { root: clientDist });
 });
 
 app.use(errorHandler);

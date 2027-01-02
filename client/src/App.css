@@ -182,14 +182,13 @@ form button {
   color: var(--success-text);
   border: 1px solid var(--success-border);
 } 
-/* .app-header-top {
+
+.app-header .app-header-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  gap: 1.5rem;
   flex-wrap: wrap;
-  margin-bottom: 1rem;
-} */
+}
 
 .app-brand {
   text-decoration: none;
@@ -198,22 +197,41 @@ form button {
 
 .app-brand h1 {
   margin: 0;
+  font-size: 1.75rem;
 }
 
-.app-nav {
+.app-header .app-nav {
+  flex: 1;   
+  display: flex;
+  align-items: center;
+  justify-content: space-between; 
+  gap: 1rem;
+}
+
+.app-header .app-nav-left,
+.app-header .app-nav-right {
   display: flex;
   align-items: center;
   gap: 1rem;
 }
 
-.app-nav-link {
+.app-header .app-nav-link {
+  color: #17594A;
   text-decoration: none;
   font-weight: 500;
+  padding: 6px 4px;
 }
 
-.app-nav-link:hover {
+.app-header .app-nav-link:hover {
   text-decoration: underline;
 }
+
+.app-header .app-nav-link:focus-visible {
+  outline: 2px solid #17594A;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
 
 .app-main {
   margin-top: 1.5rem;
@@ -368,15 +386,62 @@ form button {
   border-radius: 999px;
 }
 
-.app-nav-logout {
+.app-header .app-nav-logout {
   background: transparent;
-  border: none;
-  padding: 0;
+  border: 1px solid #17594A;
+  color: #17594A;
   font: inherit;
-  color: #2563eb; 
+  font-weight: 600;
+  min-height: 36px;           /* big enough to tap */
+  padding: 6px 16px;
+  border-radius: 6px;
   cursor: pointer;
 }
 
-.app-nav-logout:hover {
-  text-decoration: underline;
+.app-header .app-nav-logout:hover {
+  background: #17594A;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+/* hamburger hidden on desktop */
+.app-header .hamburgerMenu {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .app-header .app-header-top {
+    justify-content: space-between;  
+  }
+
+  .app-header .hamburgerMenu {
+    display: block;
+  }
+
+  .app-header .app-nav {
+    display: none;         
+    flex: 1 1 100%;         
+  }
+
+  .app-header .app-nav.app-nav-open {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .app-header .app-nav-left,
+  .app-header .app-nav-right {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+  }
+
+  .app-header .app-nav-right {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 0.75rem;
+  }
+
+  .app-header .app-nav-logout {
+    width: 100%;
+  }
 }
