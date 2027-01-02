@@ -66,44 +66,39 @@ export default function App() {
             <h1>EngageTrack2.0</h1>
           </Link>
 
-          {/* menu button for smaller screens */}
-          <button type="button" className="hamburgerMenu"
-            onClick={() => setIsMenuOpen((prev) => !prev)}
-            aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-            aria-expanded={isMenuOpen}
-            aria-controls="app-nav"
-          >
-            {isMenuOpen ? "✕" : "☰"}
-          </button>
+          {currentRole && (
+            <>
+              {/* menu button for smaller screens */}
+              <button type="button" className="hamburgerMenu"
+                onClick={() => setIsMenuOpen((prev) => !prev)}
+                aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                aria-expanded={isMenuOpen}
+                aria-controls="app-nav"
+              >
+                {isMenuOpen ? "✕" : "☰"}
+              </button>
 
-          <nav id="app-nav" className={`app-nav ${isMenuOpen ? "app-nav-open" : ""}`} aria-label="Main">
-            {/* left side: pages */}
-            <div className="app-nav-left">
-              {currentRole && <Link to="/" className="app-nav-link" onClick={closeMenu}>Home</Link>}
-              <Link to="/projects" className="app-nav-link" onClick={closeMenu}>Projects</Link>
-              {currentRole === "Admin" && (
-                <Link to="/admin/users" className="app-nav-link" onClick={closeMenu}>Users</Link>
-              )}
-              {currentRole && <Link to="/profile" className="app-nav-link" onClick={closeMenu}>Profile</Link>}
-            </div>
+              <nav id="app-nav" className={`app-nav ${isMenuOpen ? "app-nav-open" : ""}`} aria-label="Main">
+                {/* left side: pages */}
+                <div className="app-nav-left">
+                  <Link to="/" className="app-nav-link" onClick={closeMenu}>Home</Link>
+                  <Link to="/projects" className="app-nav-link" onClick={closeMenu}>Projects</Link>
+                  {currentRole === "Admin" && (
+                    <Link to="/admin/users" className="app-nav-link" onClick={closeMenu}>Users</Link>
+                  )}
+                  <Link to="/profile" className="app-nav-link" onClick={closeMenu}>Profile</Link>
+                </div>
 
-            {/* right side: account */}
-            <div className="app-nav-right">
-              {currentRole ? (
-                <>
+                {/* right side: account */}
+                <div className="app-nav-right">
                   <span className="app-nav-role">{currentRole}</span>
                   <button type="button" className="app-nav-link app-nav-logout" onClick={handleLogout}>
                     Log out
                   </button>
-                </>
-              ) : (
-                <>
-                  <Link to="/forgot-password" className="app-nav-link" onClick={closeMenu}>Forgot password?</Link>
-                  <Link to="/login" className="app-nav-link" onClick={closeMenu}>Log in</Link>
-                </>
-              )}
-            </div>
-          </nav>
+                </div>
+              </nav>
+            </>
+          )}
         </div>
 
         {import.meta.env.VITE_ENABLE_DEV_AUTH === "true" && (
